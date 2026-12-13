@@ -360,6 +360,7 @@ html.is-scrolled .topbar { top: 0; }
 .menu__plate {
   width: 100%;
   max-width: 440px;
+  margin-top: auto;                     /* space left after menu.js stretches the rows: plate sits at the bottom edge */
   padding-top: 36px;
   display: grid;
   gap: 10px;

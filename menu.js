@@ -22,14 +22,27 @@
     behind.forEach((el) => (el.inert = on));       // content behind the menu is unreachable for keyboard and screen readers
   };
 
+  // Fill the screen: free height below the nameplate is shared between the circuit rows (up to 1.5× the CSS row),
+  // whatever is left pushes the nameplate down to the bottom edge (margin-top: auto in CSS)
+  const nav = menu.querySelector("nav");
+  const plate = menu.querySelector(".menu__plate");
+  const fit = () => {
+    menu.style.removeProperty("--row");
+    const base = parseFloat(getComputedStyle(menu).getPropertyValue("--row")) || 54;
+    const bottom = menu.getBoundingClientRect().bottom - parseFloat(getComputedStyle(menu).paddingBottom);
+    const free = bottom - nav.getBoundingClientRect().bottom - plate.offsetHeight;
+    const row = Math.min(base + Math.max(0, free) / items.length, base * 1.5);
+    menu.style.setProperty("--row", row + "px");
+    bus.style.setProperty("--bus-h", bus.offsetHeight - row / 2 + "px");   // pulse travel distance = busbar height
+  };
+  addEventListener("resize", () => { if (menu.open) fit(); });
+
   const open = () => {
     menu.style.setProperty("--bar-h", topbar.offsetHeight + "px");   // the menu starts below the bar
     menu.show();
     setState(true);
     menu.focus();
-    // pulse travel distance = busbar height
-    const row = parseFloat(getComputedStyle(menu).getPropertyValue("--row")) || 54;
-    bus.style.setProperty("--bus-h", bus.offsetHeight - row / 2 + "px");
+    fit();
   };
 
   const close = (then) => {
