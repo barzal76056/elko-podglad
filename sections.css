@@ -1,0 +1,1907 @@
+/* ELKO-TECH · shared section skeleton + section 02 "W skrócie".
+   The cable (cable.js) is laid while scrolling: it enters from the screen edge under the hero, runs as a bus
+   through the stats, then down the left margin, branching to a node at every section heading.
+   docs/sekcje/rytm.md, docs/sekcje/02-w-skrocie.md */
+
+:root {
+  --section-y: clamp(64px, 7vw, 112px);    /* vertical padding of every section (tightened 2026-12-12, Bartek: too much white space) */
+  --c-day: #f4f5f6;                        /* light section background */
+  --c-day-2: #ffffff;                      /* second light background (two light sections in a row) */
+  --c-text-2: #5a6068;                     /* secondary text on light */
+  --c-line: rgb(14 17 22 / 0.16);          /* lines on light (ink, low opacity) */
+}
+
+/* ---------- Section themes: colours come from variables, the cable and nodes adapt by themselves ---------- */
+.section {
+  position: relative;
+  padding: var(--section-y) var(--gutter);
+  --wire: var(--c-line-inv);
+  --spark: var(--c-light);
+  --halo: 0 0 14px rgb(255 226 184 / 0.75);   /* glow only at night, only in the warm light colour */
+  --bg: var(--c-night);
+  --fg: var(--c-text-inv);
+  --fg-2: var(--c-text-inv-2);
+  background: var(--bg);
+  color: var(--fg);
+  overflow-x: clip;                 /* nothing may widen the page (clip keeps sticky working) */
+}
+.section--day {
+  --wire: var(--c-line);
+  --spark: var(--c-accent);
+  --halo: none;
+  --bg: var(--c-day);
+  --fg: var(--c-ink);
+  --fg-2: var(--c-text-2);
+}
+.section--day + .section--day { --bg: var(--c-day-2); }
+
+/* ---------- Node: a small ring on the cable; lights up when the cable head reaches it ---------- */
+.node {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  translate: -50% -50%;
+  border: 1.5px solid var(--wire);
+  border-radius: 50%;
+  background: var(--bg);
+  transition: background-color 0.35s, border-color 0.35s, box-shadow 0.35s;
+  z-index: 3;                       /* above the cable */
+}
+.is-lit > .node,
+.is-lit .section__eyebrow .node { background: var(--spark); border-color: var(--spark); box-shadow: var(--halo); }
+/* without the cable script there is no cable: hide nodes and branches that would point at nothing */
+html:not(.has-cable) .node,
+html:not(.has-cable) .section__eyebrow::after { display: none; }
+
+/* ---------- Section heading: node on the cable → branch → eyebrow → H2 → lead ---------- */
+.section__head { max-width: 46rem; container-type: inline-size; }
+.section__eyebrow {
+  position: relative;
+  margin: 0 0 22px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.section__eyebrow .node { left: calc(var(--pad-x) / -2); top: 50%; }
+.section__eyebrow::after {          /* branch: from the node to the label */
+  content: "";
+  position: absolute;
+  left: calc(var(--pad-x) / -2 + 6px);
+  right: calc(100% + 8px);
+  top: 50%;
+  height: 1.5px;
+  translate: 0 -50%;
+  background: var(--wire);
+}
+.section__title {
+  margin: 0;
+  font-size: min(clamp(2rem, 4vw, 3.5rem), 9cqi);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.section__title .line { display: block; white-space: nowrap; }
+.section__lead {
+  max-width: 34rem;
+  margin: 24px 0 0;
+  font-size: clamp(1rem, 0.9rem + 0.3vw, 1.1875rem);
+  color: var(--fg-2);
+}
+
+
+/* ---------- The cable: SVG over <main>, drawn by cable.js ---------- */
+main { position: relative; }
+.cable {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;                       /* above section backgrounds (sections are not stacking contexts) */
+}
+/* the head while it rides the line down a straight stretch: fixed to the screen, so scrolling cannot shake it (cable.js) */
+.cable-rider { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+.cable path, .cable-rider path { fill: none; stroke-width: 1.5; stroke-linejoin: round; }
+.cable__laid--night { stroke: rgb(243 241 236 / 0.34); }
+.cable__laid--day { stroke: rgb(14 17 22 / 0.22); }
+.cable__head--night { fill: var(--c-light); filter: drop-shadow(0 0 5px rgb(255 226 184 / 0.9)); }
+.cable__head--day { fill: var(--c-accent); }
+.cable__glow--night { stroke: var(--c-light); stroke-width: 2; }
+.cable__glow--day { stroke: var(--c-accent); stroke-width: 2; }
+
+/* =====================================================================
+   02 W skrócie: narrow stats band, bottom of the night block under the hero
+   ===================================================================== */
+.stats {
+  --gap: clamp(24px, 3vw, 48px);
+  padding-block: calc(var(--section-y) / 2);
+}
+.stats__label {
+  margin: 0 0 clamp(36px, 4vw, 56px);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.stats__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stat {
+  position: relative;
+  container-type: inline-size;
+  padding-top: 30px;                /* room for the bus line and the node above the number */
+}
+.stat > .node { left: 0; top: 0; translate: -50% -50%; }
+.stat__value {
+  position: relative;
+  display: block;
+  margin: 0;
+  /* sized from the column so "9 NA 10" never wraps */
+  font-size: min(clamp(2.25rem, 4vw, 3.75rem), 21cqi);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.stat__fill { position: absolute; inset: 0; }   /* decorative copy that "lights up" over the outline */
+.stat__text {
+  max-width: 17rem;
+  margin: 14px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.stat__text a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: rgb(243 241 236 / 0.35);
+  text-underline-offset: 3px;
+}
+.stat__text a:hover { text-decoration-color: var(--c-light); }
+
+/* clients row */
+.stats__clients {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px clamp(28px, 4vw, 64px);
+  margin-top: clamp(44px, 5vw, 72px);
+  padding-top: 28px;
+  border-top: 1px solid rgb(243 241 236 / 0.12);
+}
+.stats__clients-label {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.clients {
+  flex: 1 1 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;   /* wrapped rows stay centred */
+  gap: 18px clamp(28px, 3.5vw, 56px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clients img {
+  display: block;
+  width: auto;
+  height: clamp(26px, 2.6vw, 34px);
+  opacity: 0.62;
+  transition: opacity 0.5s;
+}
+.clients .is-crest img { height: clamp(34px, 3.4vw, 44px); }   /* coat of arms: taller, it is narrow */
+.clients img:hover { opacity: 0.9; }
+
+/* 2 × 2 */
+@media (max-width: 1023px) {
+  .stats__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(40px, 6vw, 56px); }
+  /* label above, logos get the full width and wrap centred */
+  .stats__clients { flex-direction: column; align-items: center; }
+  .clients { flex-basis: auto; }
+}
+/* phones: rows, number left and text right; the cable runs straight down the margin through the nodes */
+@media (max-width: 559px) {
+  .stats__list { grid-template-columns: 1fr; row-gap: 0; }
+  .stat {
+    /* number column sized from the screen so "9 NA 10" (≈4.1 em) always fits next to its text */
+    --v: min(2.25rem, (100vw - 2 * var(--pad-x)) * 0.105);
+    display: grid;
+    grid-template-columns: calc(var(--v) * 4.3) 1fr;
+    align-items: center;
+    column-gap: 16px;
+    padding: 18px 0;
+    border-top: 1px solid rgb(243 241 236 / 0.1);
+  }
+  .stat:first-child { border-top: 0; }
+  .stat > .node { left: calc(var(--pad-x) / -2); top: 50%; }
+  .stat__value { font-size: var(--v); }
+  .stat__text { margin: 0; font-size: 0.875rem; }
+  .clients { gap: 18px 28px; }
+}
+
+/* ---------- Motion ---------- */
+/* numbers start as an outline and fill with light from the bottom when the cable reaches them;
+   only when the cable script runs (otherwise the numbers are simply solid) */
+@media (prefers-reduced-motion: no-preference) {
+  html.has-cable .stat__value { color: transparent; -webkit-text-stroke: 1.25px rgb(243 241 236 / 0.55); }
+  html.has-cable .stat__fill {
+    color: var(--c-text-inv);
+    -webkit-text-stroke: 0;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.7s var(--ease-out);
+  }
+  html.has-cable .stat.is-lit .stat__fill { clip-path: inset(0 0 0 0); }
+  html.has-cable .clients img { opacity: 0.18; }
+  html.has-cable .stats.is-lit .clients img { opacity: 0.62; }
+  html.has-cable .stats.is-lit .clients li:nth-child(2) img { transition-delay: 0.08s; }
+  html.has-cable .stats.is-lit .clients li:nth-child(3) img { transition-delay: 0.16s; }
+  html.has-cable .stats.is-lit .clients li:nth-child(4) img { transition-delay: 0.24s; }
+  html.has-cable .stats.is-lit .clients li:nth-child(5) img { transition-delay: 0.32s; }
+}
+
+/* =====================================================================
+   03 Oferta: four cards (docs/sekcje/03-oferta.md, Bartek 12.12: cards instead of photos, the photos go to
+   Realizacje). Every card opens with a looping night scheme drawn in lines (offer.js): power runs along the cable
+   and the scene lights up. The page cable leaves the margin above the cards, runs down the gap between the two
+   columns through one node per row and returns to the margin under them; a card's scene starts when the cable
+   reaches it. Without JS / with reduced motion: every scene is a still picture in its lit state.
+   ===================================================================== */
+.offer__head { max-width: 60rem; }
+.offer__title { font-size: min(clamp(2rem, 4vw, 3.5rem), 7.2cqi); }   /* "TRANSFORMATOROWĄ" is the longest line */
+
+.offer__cards {
+  --card-gap: 32px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--card-gap);
+  margin: clamp(48px, 5vw, 72px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.offer-card { position: relative; display: flex; }
+/* node on the cable: in the gap between the columns, level with the middle of the scene
+   (scene = 300/640 of the card width; a percentage margin is counted from the width) */
+.offer-card__node { top: 0; margin-top: calc(300 / 640 * 50%); z-index: 4; }
+.offer-card:nth-child(odd) > .offer-card__node { left: calc(100% + var(--card-gap) / 2); }
+.offer-card:nth-child(even) > .offer-card__node { left: calc(var(--card-gap) / -2); }
+@media (max-width: 899px) {
+  .offer__cards { grid-template-columns: 1fr; --card-gap: 24px; }
+  /* one column: the cable stays in the margin and passes every card there */
+  .offer-card:nth-child(n) > .offer-card__node { left: calc(var(--pad-x) / -2); }
+}
+
+/* border drawn like .btn--ghost: the card is filled with the line colour and a 1 px smaller layer in the section colour
+   lies on top, so the border runs along the cut corner too (a CSS border is simply cut off there) */
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 1px;
+  background: var(--c-line);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--bg);
+  clip-path: polygon(0 0, calc(100% - var(--cut) + 0.6px) 0, 100% calc(var(--cut) - 0.6px), 100% 100%, 0 100%);
+}
+.card__scene { display: block; width: 100%; height: auto; background: var(--c-night);
+  clip-path: polygon(0 0, calc(100% - var(--cut) + 0.6px) 0, 100% calc(var(--cut) - 0.6px), 100% 100%, 0 100%); }
+.card__body { display: flex; flex-direction: column; flex: 1; padding: clamp(22px, 2.4vw, 32px); }
+
+.offer-item__label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+.offer-item__label span { color: var(--c-accent); }
+.offer-item__title {
+  margin: 18px 0 0;
+  font-size: clamp(1.625rem, 2.4vw, 2.25rem);
+  /* the longest single word ("Infrastruktura") is ~10.7 em wide: on cards narrower than ~290 px (phones below 390 px)
+     the title shrinks with the card (cqi = card body width), from 390 px up nothing changes */
+  font-size: min(clamp(1.625rem, 2.4vw, 2.25rem), 9cqi);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.offer-item__lead { max-width: 36rem; margin: 18px 0 0; font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem); line-height: 1.5; color: var(--fg-2); }
+.offer-item__key {
+  position: relative;
+  max-width: 38rem;
+  margin: 26px 0 0;
+  padding: 0 0 14px 24px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.offer-item__key::before {          /* the item the client is proud of */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 9px;
+  height: 9px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--spark);
+}
+.offer-item__services {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 28px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+/* two columns only where a line keeps a few words (1024 px: two narrow cards → one column) */
+.card__body { container-type: inline-size; }
+@container (max-width: 480px) { .offer-item__services { columns: 1; } }
+.offer-item__services li {
+  position: relative;
+  break-inside: avoid;
+  padding: 9px 0 9px 24px;
+  border-top: 1px solid var(--c-line);
+  text-wrap: balance;
+}
+.offer-item__services li::before {  /* a short piece of cable, neutral: the red dot stays reserved for the key item */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(9px + 0.7em);
+  width: 12px;
+  height: 1.5px;
+  translate: 0 -50%;
+  background: var(--c-text-2);
+  opacity: 0.6;
+}
+
+/* scene vocabulary: structures in the colour of the laid night cable, cable in the ground dashed,
+   the warm light only where power has arrived. The markup holds the lit state (no JS = still picture). */
+.sc-line { fill: none; stroke: rgb(243 241 236 / 0.34); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.sc-thin { fill: none; stroke: rgb(243 241 236 / 0.16); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sc-wire { fill: none; stroke: rgb(243 241 236 / 0.26); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sc-head { fill: var(--c-night); stroke: rgb(243 241 236 / 0.34); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.sc-fig { fill: none; stroke: rgb(243 241 236 / 0.7); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.sc-paint { fill: rgb(243 241 236 / 0.1); }
+.sc-lit { fill: var(--c-light); filter: drop-shadow(0 0 5px rgb(255 226 184 / 0.9)); }
+.sc-litline { fill: none; stroke: var(--c-light); stroke-width: 1.5; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px rgb(255 226 184 / 0.7)); }
+.sc-cone { fill: var(--c-light); opacity: 0.16; }
+.sc-glow { fill: var(--c-light); opacity: 0.5; }
+.sc-iso { fill: none; stroke: var(--c-light); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.55; }
+.sc-pulse { fill: none; stroke: var(--c-light); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px rgb(255 226 184 / 0.9)); opacity: 0; }
+.sc-bolt { fill: none; stroke: var(--c-light); stroke-width: 2; stroke-linejoin: miter; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px rgb(255 226 184 / 0.9)); opacity: 0; }
+.sc-label { font: 600 8.5px/1 Archivo, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; fill: rgb(243 241 236 / 0.42); }
+.sc-label--case { text-transform: none; }   /* "nN": the voltage symbol keeps its letter case */
+.sc-caption { font: 600 9px/1 Archivo, sans-serif; letter-spacing: 0.18em; fill: rgb(243 241 236 / 0.55); }
+.sc-caption tspan { fill: var(--c-light); }
+
+.offer__outro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-top: clamp(48px, 5vw, 72px);
+}
+.offer__outro p { max-width: 40rem; margin: 0; font-size: clamp(1rem, 0.9rem + 0.3vw, 1.1875rem); line-height: 1.5; }
+
+
+/* =====================================================================
+   06a Jak pracujemy (docs/sekcje/06a-jak-pracujemy.md, wzór C3): from 900 px a list of steps pinned on the left,
+   its nodes standing on the page cable in the margin; the step blocks scroll past on the right. process.js marks
+   the active step (block crossing the middle of the screen) and the steps already done. Phones: blocks only,
+   every block has its own node on the cable. Without JS: everything visible, nothing lit.
+   ===================================================================== */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.process__head { max-width: 60rem; }
+.process__title { font-size: min(clamp(2rem, 4vw, 3.5rem), 7.2cqi); }
+
+.process__grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+  gap: 0 clamp(32px, 5vw, 88px);
+  margin: clamp(48px, 5vw, 72px) 0 0;
+}
+/* z 3: a sticky element is its own layer; it must sit above the cable SVG (z 2) so its parked line covers the cable end */
+.process__nav { --stick: calc(66px + 40px); position: sticky; top: var(--stick); align-self: start; z-index: 3; }
+.process__list { margin: 0; padding: 0; list-style: none; }
+.process__list li { position: relative; }
+.process__list .node { left: calc(var(--pad-x) / -2); top: 50%; }
+.process__list li::after {           /* branch: from the node on the cable to the number */
+  content: "";
+  position: absolute;
+  left: calc(var(--pad-x) / -2 + 6px);
+  right: calc(100% + 10px);
+  top: 50%;
+  height: 1.5px;
+  translate: 0 -50%;
+  background: var(--wire);
+  transition: background-color 0.35s;
+}
+.process__list li.is-lit::after { background: var(--spark); }
+/* cable waiting at the last step (cable.js parks it): the pinned list draws the last stretch itself, so it does not
+   wobble while scrolling; opaque copy of .cable__laid--day covering the SVG; reaches the top of the screen once pinned */
+.process__list li:last-child::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--pad-x) / -2);
+  top: calc(-1 * var(--stick) - 500%);    /* 500% = the five items above (% of this item's height) */
+  bottom: calc(50% + 4.5px);          /* stops at the top edge of the ring */
+  width: 3px;                         /* 3 px scaled to 1.5: a plain 1.5 px box is painted 1 px wide, lighter than the SVG */
+  translate: -50% 0;
+  scale: 0.5 1;
+  background: color-mix(in srgb, rgb(14 17 22) 22%, var(--bg));
+  z-index: -1;                        /* under the rings and branches of the list */
+  display: none;
+}
+.process__nav.is-parked li:last-child::before { display: block; }
+html:not(.has-cable) .process__list li::after { display: none; }
+.process__list a {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px solid var(--c-line);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--fg);
+  transition: color 0.35s;
+}
+.process__list li:last-child a { border-bottom: 1px solid var(--c-line); }
+.process.is-live .process__list li:not(.is-active) a { color: var(--fg-2); }
+.process__list a:hover,
+.process__list a:focus-visible { color: var(--fg); }
+.process__num {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--c-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.process__steps { margin: 0; padding: 0; list-style: none; }
+.step {
+  position: relative;
+  min-height: 40svh;               /* enough scroll for one step to take over; more would leave holes (Bartek dislikes gaps) */
+  padding: 28px 0 48px;
+  border-top: 1px solid var(--c-line);
+  scroll-margin-top: calc(66px + 40px);
+}
+.step:last-child { min-height: 0; padding-bottom: 0; }
+.step__node { display: none; }
+/* the number lights up from its outline, like the figures in W skrócie */
+.step__num {
+  margin: 0;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+  transition: color 0.35s;
+}
+.process.is-live .step__num { color: transparent; -webkit-text-stroke: 1.25px rgb(14 17 22 / 0.3); }
+.process.is-live .step.is-active .step__num { color: var(--fg); -webkit-text-stroke-color: var(--fg); }
+.step__title {
+  margin: 22px 0 0;
+  font-size: clamp(1.625rem, 2.4vw, 2.25rem);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.step__text { max-width: 36rem; margin: 16px 0 0; font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem); line-height: 1.5; color: var(--fg-2); }
+/* who works in this step: the client's track lights only at the start and at the end */
+.step__who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 24px 0 0; }
+.step__who-label {
+  margin-right: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+/* chip border along the cut corner too: same technique as .card */
+.step__who > span:not(.step__who-label) {
+  --chip-line: var(--c-line);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px 8px 11px;
+  background: var(--chip-line);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-2);                  /* full secondary colour (review 06a: faded text was 2.5:1); the hollow dot and
+                                          light border mark the side that is not acting */
+}
+.step__who > span:not(.step__who-label)::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--bg);
+  clip-path: polygon(0 0, calc(100% - 6px + 0.6px) 0, 100% calc(6px - 0.6px), 100% 100%, 0 100%);
+}
+.step__who > span:not(.step__who-label)::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--wire);
+  box-sizing: border-box;
+}
+.step__who > span.is-on { --chip-line: rgb(14 17 22 / 0.3); color: var(--fg); opacity: 1; }
+.step__who > span.is-on::before { background: var(--spark); border-color: var(--spark); }
+
+@media (max-width: 899px) {
+  .process__grid { grid-template-columns: 1fr; }
+  .process__nav { display: none; }
+  .step { min-height: 0; padding-bottom: 40px; }
+  .step__node { display: block; left: calc(var(--pad-x) / -2); top: calc(28px + 0.45 * clamp(3rem, 6vw, 5.5rem)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .process__list a, .process__list li::after, .step__num { transition: none; }
+}
+
+/* =====================================================================
+   05 Realizacje (docs/sekcje/05-realizacje.md): night. A featured project (Rynek w Choroszczy) and "Z budowy":
+   a masonry of our own photos, every photo whole in its own proportions (Bartek 12.12: never cropped), with a caption
+   of what is certain (kind of work, year). A click opens the photo large (works.js, native <dialog>);
+   without JS the link opens the image file. Photos unveil from the bottom when they enter the screen.
+   ===================================================================== */
+.works__head { max-width: 60rem; }
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: end;
+  margin: clamp(48px, 5vw, 72px) 0 0;
+}
+.feature__img { display: block; }
+.feature__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.feature__label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--spark); box-shadow: var(--halo); }
+.feature__title {
+  margin: 18px 0 0;
+  font-size: clamp(min(2rem, 9vw), 3.4vw, 3.25rem);   /* 9vw: "W CHOROSZCZY" fits a 300 px screen */
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.feature__lead { max-width: 30rem; margin: 18px 0 0; font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem); line-height: 1.5; color: var(--fg-2); }
+.feature__facts { margin: 28px 0 0; }
+.feature__facts div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--wire);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.feature__facts dt { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--spark); }
+.feature__facts dd { margin: 0; }
+@media (max-width: 899px) {
+  .feature { grid-template-columns: 1fr; }
+}
+
+/* gallery label: mirror of the section eyebrow, fed by the cable from the right margin */
+.works__bar {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  margin: clamp(72px, 8vw, 128px) 0 24px;
+}
+.works__label {
+  position: relative;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.works__label::after {              /* branch: from the node to the label */
+  content: "";
+  position: absolute;
+  left: calc(100% + 8px);
+  right: calc(var(--pad-x) / -2 + 6px);
+  top: 50%;
+  height: 1.5px;
+  translate: 0 -50%;
+  background: var(--wire);
+}
+html:not(.has-cable) .works__label::after { display: none; }
+.works__node { right: calc(var(--pad-x) / -2); left: auto; translate: 50% -50%; top: 50%; }
+
+/* masonry from CSS columns: whole photos, any proportions */
+.works__grid {
+  columns: 2;
+  column-gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) { .works__grid { columns: 3; column-gap: 24px; } }
+@media (min-width: 1200px) { .works__grid { columns: 4; } }
+.work { break-inside: avoid; margin: 0 0 28px; }
+/* works.js deals the photos into columns, each to the shortest one: even bottoms, reading order by rows */
+.works__grid.is-dealt { columns: auto; display: flex; align-items: flex-start; gap: 16px; }
+@media (min-width: 900px) { .works__grid.is-dealt { gap: 24px; } }
+.works__col { flex: 1; min-width: 0; }
+
+.work__link {
+  --shape: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  display: block;
+  overflow: hidden;
+  background: var(--c-ink);
+  clip-path: var(--shape);
+  cursor: zoom-in;
+}
+.work__link img { display: block; width: 100%; height: auto; }
+.work__link:focus-visible { outline: 2px solid var(--spark); outline-offset: 3px; clip-path: none; }
+@media (hover: hover) and (pointer: fine) {
+  /* a slow, soft zoom suggests "open me"; the unveil rule below keeps this transition too */
+  .work__link img { transition: transform 1.2s var(--ease-out); }
+  .work__link:hover img { transform: scale(1.05); }
+  .work:has(.work__link:hover) .work__title { color: var(--c-light); }
+  .work__title { transition: color 0.4s; }
+}
+.work__cap { display: flex; flex-direction: column; margin: 12px 0 0; font-size: 0.9375rem; line-height: 1.35; }
+.work__cat { font-size: 0.6875rem; font-weight: 600; font-stretch: 112%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--spark); }
+.work__title { margin-top: 5px; font-weight: 600; }
+.work__meta { font-size: 0.8125rem; color: var(--fg-2); }
+@media (max-width: 559px) {
+  .work { margin-bottom: 22px; }
+  .work__cap { font-size: 0.875rem; }
+}
+/* two narrow columns: "INFRASTRUKTURA" must fit ~120 px */
+@media (max-width: 359px) {
+  .work__cat { font-size: 0.625rem; letter-spacing: 0.08em; }
+}
+
+/* entrance (works.js adds .is-live only when motion is allowed): the whole tile, photo with its caption,
+   fades in and rises 16 px, like the other blocks on the page (rise-in). No mask, no zoom (Bartek 13.12: the
+   bottom-up unveil looked artificial). */
+.works.is-live .work,
+.works.is-live .feature__img {
+  opacity: 0;
+  translate: 0 16px;
+  transition: opacity 0.9s var(--ease-out) var(--delay, 0s), translate 0.9s var(--ease-out) var(--delay, 0s);
+}
+.works.is-live .work.is-in,
+.works.is-live .feature__img.is-in { opacity: 1; translate: 0 0; }
+.feature__img { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.feature__img img { display: block; width: 100%; height: auto; }
+
+/* lightbox: the photo whole, as large as the screen allows */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(16px, 3vw, 40px) clamp(16px, 6vw, 96px);
+  border: 0;
+  background: var(--c-night);
+  color: var(--c-text-inv);
+}
+.lightbox::backdrop { background: transparent; }
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox__figure { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 0; }
+.lightbox__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 1600px);
+  max-height: calc(100svh - 150px);
+  object-fit: contain;
+}
+.lightbox[open] .lightbox__img { animation: lightbox-in 0.45s var(--ease-out); }
+@keyframes lightbox-in { from { opacity: 0; scale: 0.985; } }
+.lightbox__cap { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 0.875rem; text-align: center; }
+.lightbox__count { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--c-light); }
+.lightbox__text { color: var(--c-text-inv); }
+.lightbox__btn {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--c-line-inv);
+  background: transparent;
+  color: var(--c-text-inv);
+  cursor: pointer;
+  transition: border-color 0.25s, color 0.25s;
+}
+.lightbox__btn .icon { width: 20px; height: 20px; }
+.lightbox__btn:hover, .lightbox__btn:focus-visible { border-color: var(--c-light); color: var(--c-light); outline: none; }
+.lightbox__close { top: clamp(12px, 2vw, 24px); right: clamp(12px, 2vw, 24px); }
+.lightbox__prev, .lightbox__next { top: 50%; translate: 0 -50%; }
+.lightbox__prev { left: clamp(12px, 2vw, 24px); }
+.lightbox__next { right: clamp(12px, 2vw, 24px); }
+@media (max-width: 749px) {
+  .lightbox { padding: 64px 12px 88px; }
+  .lightbox__img { max-height: calc(100svh - 190px); }
+  .lightbox__prev, .lightbox__next { top: auto; bottom: 16px; translate: none; }
+  .lightbox__prev { left: calc(50% - 56px); }
+  .lightbox__next { right: calc(50% - 56px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox[open] .lightbox__img { animation: none; }
+}
+html.is-locked { overflow: hidden; }
+
+/* ==========================================================================
+   06 Mapa realizacji (docs/sekcje/06-mapa.md). Night. Map of the area of our work generated from materialy/mapa
+   by gen_map.py: districts, Białystok, villages with connection designs (reach), feeders from the company seat
+   to every place with a realization. List of works with a category filter; a chosen work lights its place,
+   its feeder carries a pulse and the camera moves to it (map.js). Without JS: the whole map and list, static.
+   ========================================================================== */
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 0 clamp(32px, 4vw, 72px);
+  align-items: start;
+  margin: clamp(48px, 5vw, 72px) 0 0;
+}
+/* map frame: cut corner with the border along the cut (as .card) */
+.map {
+  position: sticky;
+  top: calc(var(--bar-h, 66px) + 24px);
+  isolation: isolate;
+  margin: 0;
+  padding: 1px;
+  background: var(--wire);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+.map::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--bg);
+  clip-path: polygon(0 0, calc(100% - var(--cut) + 0.6px) 0, 100% calc(var(--cut) - 0.6px), 100% 100%, 0 100%);
+}
+.map__svg { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: calc(100svh - var(--bar-h, 66px) - 24px - 60px); --u: 0.1; overflow: hidden; }
+.map__svg path, .map__svg rect { vector-effect: non-scaling-stroke; }
+/* lines drawn along their length (pathLength="1" + dashes) cannot use non-scaling-stroke: width from --u instead */
+.map__svg .map__border, .map__svg .map__feeds path { vector-effect: none; }
+
+.map__district { fill: none; stroke: var(--c-line-inv); stroke-width: 1; stroke-opacity: 0.45; }
+.map__border { fill: rgb(243 241 236 / 0.025); stroke: var(--c-line-inv); stroke-width: calc(1.5px * var(--u)); }
+.map__city { fill: rgb(243 241 236 / 0.05); stroke: var(--c-line-inv); stroke-width: 1; stroke-dasharray: 2 3; }
+.map__reach circle { r: calc(1.7px * var(--u)); fill: var(--c-light); opacity: 0.32; }
+.map__towns text {
+  font-size: calc(10px * var(--u));
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  fill: var(--c-text-inv-2);
+  opacity: 0.55;
+  translate: 0 calc(-9px * var(--u));
+}
+.map__towns .is-city { font-size: calc(12px * var(--u)); opacity: 0.8; translate: 0 0; }
+.map__feeds path { fill: none; stroke: var(--c-light); stroke-width: calc(1px * var(--u)); stroke-opacity: 0.22; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.map__halo { r: calc(13px * var(--u)); fill: var(--c-light); opacity: 0.1; transition: opacity 0.4s; }
+.map__dot { r: calc(4px * var(--u)); fill: var(--c-light); stroke: var(--bg); stroke-width: calc(2px * var(--u)); }
+.map__name {
+  font-size: calc(13px * var(--u));
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: 0.04em;
+  fill: var(--c-text-inv);
+  paint-order: stroke;
+  stroke: var(--c-night);
+  stroke-width: calc(4px * var(--u));
+  stroke-linejoin: round;
+  translate: calc(10px * var(--u)) calc(4.5px * var(--u));
+  opacity: 0;
+}
+.map__place[data-place="zaczerlany"] .map__name { translate: calc(15px * var(--u)) calc(4.5px * var(--u)); }   /* clears the seat ring */
+.map__name {
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.map__place { cursor: pointer; }
+/* company seat: the source of all feeders, a ring with a lit core (like a supply point on a network diagram) */
+.map__hq-glow { r: calc(16px * var(--u)); fill: var(--c-light); opacity: 0.12; }
+.map__hq-ring { r: calc(8px * var(--u)); fill: var(--c-night); stroke: var(--c-light); stroke-width: calc(1.5px * var(--u)); }
+.map__hq-core { r: calc(3.5px * var(--u)); fill: var(--c-light); }
+.map__hq-name {
+  font-size: calc(10px * var(--u));
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--c-light);
+  translate: calc(-14px * var(--u)) calc(3.5px * var(--u));
+  text-anchor: end;
+  paint-order: stroke;
+  stroke: var(--c-night);
+  stroke-width: calc(4px * var(--u));
+}
+
+/* states (map.js): one work chosen → its places and feeders light, the rest steps back */
+.atlas.has-pick .map__place:not(.is-on) { opacity: 0.35; }
+.atlas.has-pick .map__feeds path:not(.is-on):not(.map__pulse) { stroke-opacity: 0.08; }
+.map__place.is-on .map__halo { opacity: 0.28; animation: place-glow 2.4s ease-in-out infinite; }
+.map__place.is-on .map__name,
+.map__place.is-hover .map__name { opacity: 1; }
+.map__feeds path.is-on { stroke-opacity: 0.55; stroke-width: calc(1.25px * var(--u)); }
+/* the pulse: a short bright piece running from the seat to the place (only on the chosen feeder) */
+.map__feeds .map__pulse { stroke-opacity: 0; stroke-width: calc(2px * var(--u)); stroke-dasharray: 0.12 0.88; stroke-linecap: round; }
+.map__feeds .map__pulse.is-on { stroke-opacity: 1; stroke-dasharray: 0.12 0.88; animation: feed-run 1.8s linear infinite; filter: drop-shadow(0 0 calc(4px * var(--u)) var(--c-light)); }
+@keyframes place-glow { 50% { opacity: 0.12; } }
+@keyframes feed-run { to { stroke-dashoffset: -1; } }
+/* filter: places without the chosen kind of work step back */
+.map__place.is-off { opacity: 0.12; pointer-events: none; }
+.map__feeds path.is-off:not(.map__pulse) { stroke-opacity: 0.04; }
+
+/* intro (map.js adds .is-intro, then .is-in): border drawn, reach ripples out from the seat, feeders run out to the places */
+.atlas.is-intro .map__border { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.atlas.is-intro .map__district,
+.atlas.is-intro .map__city,
+.atlas.is-intro .map__towns,
+.atlas.is-intro .map__hq { opacity: 0; }
+.atlas.is-intro .map__reach circle { opacity: 0; }
+.atlas.is-intro .map__feeds path:not(.map__pulse) { stroke-dashoffset: 1; }
+.atlas.is-intro .map__place { opacity: 0; }
+.atlas.is-in .map__border { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s var(--ease-out); }
+.atlas.is-in .map__district,
+.atlas.is-in .map__city { opacity: 1; transition: opacity 1.2s 0.6s; }
+.atlas.is-in .map__towns { opacity: 1; transition: opacity 0.8s 2.2s; }
+.atlas.is-in .map__hq { opacity: 1; transition: opacity 0.6s 1.6s; }
+.atlas.is-in .map__reach circle { opacity: 0.32; transition: opacity 0.5s calc(1.7s + var(--d, 0) * 0.018s); }
+.atlas.is-in .map__feeds path:not(.map__pulse) { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s var(--ease-out) calc(2.6s + var(--k, 0) * 0.07s); }
+.atlas.is-in .map__place { opacity: 1; transition: opacity 0.4s calc(3.2s + var(--k, 0) * 0.07s); }
+.atlas.is-done .map__feeds path { transition: stroke-opacity 0.4s; }
+.atlas.is-done .map__place { transition: opacity 0.4s; }
+
+/* legend */
+.map__legend {
+  display: flex;
+  padding: 14px 18px;
+  border-top: 1px solid var(--wire);
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  pointer-events: none;
+}
+.map__key { display: inline-flex; align-items: center; gap: 8px; }
+.map__key::before { content: ""; flex: none; background: var(--c-light); }
+.map__key--work::before { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 4px rgb(255 226 184 / 0.14); }
+.map__key--reach::before { width: 4px; height: 4px; border-radius: 50%; opacity: 0.5; }
+.map__key--hq::before { width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; background: radial-gradient(circle, var(--c-light) 0 2px, var(--c-night) 2.5px); border: 1.5px solid var(--c-light); }
+
+/* list of works */
+.sites__filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.chip {
+  --chip-line: var(--c-line-inv);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 10px 12px;
+  border: 0;
+  background: var(--chip-line);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--bg);
+  clip-path: polygon(0 0, calc(100% - 6px + 0.6px) 0, 100% calc(6px - 0.6px), 100% 100%, 0 100%);
+}
+.chip span { color: var(--spark); font-variant-numeric: tabular-nums; }
+.chip:hover, .chip:focus-visible { color: var(--fg); outline: none; --chip-line: rgb(243 241 236 / 0.5); }
+.chip.is-on { --chip-line: var(--c-light); color: var(--fg); }
+
+.sites__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--wire); }
+/* the scope of work opens only for the pinned work (click), smoothly: a hover never changes the height of the list,
+   otherwise the list would move under the cursor and the hover would jump between rows */
+.site { display: grid; grid-template-rows: auto 1fr; border-top: 1px solid var(--wire); }
+.atlas.is-live .site { grid-template-rows: auto 0fr; transition: grid-template-rows 0.45s var(--ease-out); }
+.atlas.is-live .site.is-open { grid-template-rows: auto 1fr; }
+.site[hidden] { display: none; }
+.site__btn {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  grid-template-areas: "year title" "year meta";
+  gap: 4px 12px;
+  width: 100%;
+  padding: 16px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--fg);
+  cursor: pointer;
+}
+.site__year {
+  grid-area: year;
+  padding-top: 3px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--spark);
+}
+.site__title { grid-area: title; font-size: 1rem; font-weight: 600; line-height: 1.3; transition: color 0.25s; }
+.site__meta { grid-area: meta; font-size: 0.8125rem; line-height: 1.4; color: var(--fg-2); }
+.site__cat { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.6875rem; font-weight: 600; font-stretch: 112%; }
+.site__scope { min-height: 0; overflow: hidden; margin: 0; padding: 0 0 18px 6.0rem; font-size: 0.9375rem; line-height: 1.5; color: var(--fg-2); max-width: 36rem; }
+.atlas.is-live .site__scope { padding-bottom: 0; opacity: 0; transition: opacity 0.3s, padding-bottom 0.45s var(--ease-out); }
+.atlas.is-live .site.is-open .site__scope { padding-bottom: 18px; opacity: 1; transition: opacity 0.4s 0.1s, padding-bottom 0.45s var(--ease-out); }
+.site__btn:focus-visible { outline: 2px solid var(--c-light); outline-offset: 4px; }
+.site.is-on .site__title,
+.site.is-near .site__title { color: var(--c-light); }
+@media (hover: hover) and (pointer: fine) {
+  .site__btn:hover .site__title { color: var(--c-light); }
+}
+
+@media (max-width: 1099px) {
+  .atlas { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); }
+  .site__btn { grid-template-columns: 4.25rem minmax(0, 1fr); }
+  .site__scope { padding-left: 5rem; }
+}
+@media (max-width: 899px) {
+  .atlas { grid-template-columns: 1fr; }
+  /* the map stays at the top of the screen while the list runs under it */
+  .map { top: calc(var(--bar-h, 60px) - 1px); z-index: 4; margin: 0 calc(var(--gutter) * -1); clip-path: none; padding: 0 0 1px; }
+  .map::before { inset: 0 0 1px; clip-path: none; }
+  .map__svg { aspect-ratio: 16 / 10; max-height: none; }
+  .map__legend { padding: 10px var(--gutter); gap: 4px 14px; font-size: 0.625rem; }
+  .sites { padding-top: 24px; }
+}
+@media (max-width: 599px) {
+  .map__svg { aspect-ratio: 4 / 3; }
+  .map__legend .map__key--reach { display: none; }
+  .site__btn { grid-template-columns: 4.25rem minmax(0, 1fr); }
+  .site__scope { padding-left: 4.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas.is-live .site, .atlas.is-live .site__scope { transition: none; }
+  .map__place.is-on .map__halo, .map__feeds .map__pulse.is-on { animation: none; }
+  .map__feeds .map__pulse.is-on { stroke-opacity: 0; }
+}
+/* skip link (phones only, map.js): floats at the bottom while the long list of works fills the screen */
+.skip-list {
+  position: fixed;
+  right: var(--gutter);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px 0 18px;
+  background: var(--c-light);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-night);
+  opacity: 0;
+  translate: 0 12px;
+  pointer-events: none;
+  transition: opacity 0.3s, translate 0.3s var(--ease-out);
+}
+/* arrow down drawn in CSS: a short stem with a chevron */
+.skip-list::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+}
+.skip-list.is-shown { opacity: 1; translate: 0 0; pointer-events: auto; }
+.skip-list:focus-visible { outline: 2px solid var(--c-light); outline-offset: 3px; }
+.skip-list[hidden] { display: none; }
+@media (min-width: 900px) { .skip-list { display: none; } }
+@media (prefers-reduced-motion: reduce) { .skip-list { transition: none; } }
+
+/* view switch in the map corner: close-up on the realizations / the whole reach */
+.map__views {
+  position: absolute;
+  top: 14px;
+  right: calc(var(--cut) + 10px);
+  display: flex;
+  gap: 1px;
+  padding: 1px;
+  background: var(--c-line-inv);
+}
+.map__views[hidden] { display: none; }
+.map__view {
+  padding: 9px 12px;
+  border: 0;
+  background: var(--c-night);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: color 0.25s, background-color 0.25s;
+}
+.map__view:hover, .map__view:focus-visible { color: var(--fg); outline: none; }
+.map__view.is-on { background: var(--c-light); color: var(--c-night); }
+@media (max-width: 899px) {
+  .map__views { right: var(--gutter); top: 10px; }
+}
+.map__towns text { transition: opacity 0.3s; }
+.map__towns text.is-hidden { opacity: 0; }   /* the chosen place shows its own name */
+/* geography from OpenStreetMap: monochrome, like a printed map; under the data, never competing with it */
+.map__geo path { fill: none; stroke: var(--c-text-inv); stroke-linecap: round; stroke-linejoin: round; }
+.map__lake { fill: var(--c-text-inv); fill-opacity: 0.07; stroke: none !important; }
+.map__river { stroke-opacity: 0.2; stroke-width: 1.4; }
+.map__road-minor { stroke-opacity: 0.07; stroke-width: 0.75; }
+.map__road { stroke-opacity: 0.14; stroke-width: 1; }
+.map__road-main { stroke-opacity: 0.22; stroke-width: 1.6; }
+.map__rail { stroke-opacity: 0.16; stroke-width: 0.8; stroke-dasharray: 5 4; stroke-linecap: butt !important; }
+.map__river-name {
+  font-size: calc(11px * var(--u));
+  font-style: italic;
+  letter-spacing: 0.06em;
+  fill: var(--c-text-inv);
+  opacity: 0.4;
+  translate: calc(6px * var(--u)) calc(-6px * var(--u));
+}
+.map__shield rect {
+  x: calc(-13px * var(--u));
+  y: calc(-8px * var(--u));
+  width: calc(26px * var(--u));
+  height: calc(16px * var(--u));
+  fill: var(--c-night);
+  stroke: var(--c-line-inv);
+  stroke-width: 1;
+}
+.map__shield text {
+  font-size: calc(9px * var(--u));
+  font-weight: 700;
+  font-stretch: 112%;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--c-text-inv-2);
+}
+.atlas.is-intro .map__geo { opacity: 0; }
+.atlas.is-in .map__geo { opacity: 1; transition: opacity 1.2s 1.4s; }
+/* OpenStreetMap licence: attribution on the map */
+.map__osm {
+  position: absolute;
+  right: 12px;
+  bottom: 54px;
+  font-size: 0.625rem;
+  color: var(--fg-2);
+  opacity: 0.6;
+}
+.map__osm a { color: inherit; }
+.map__hq { cursor: pointer; }
+.map__hq-glow { transition: opacity 0.4s; }
+.map__hq.is-on .map__hq-glow { opacity: 0.3; animation: place-glow 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .map__hq.is-on .map__hq-glow { animation: none; } }
+
+/* =====================================================================
+   07 O nas (docs/sekcje/07-o-nas.md, Bartek 13.12): founder, Podlasie since 2010, the 7 documents from the interview
+   as tiles (no scans or numbers: GDPR) and the suppliers' belt. The page cable snakes between the rows of tiles
+   (cable.js: along the gap above each row, alternating direction; one column = it crosses the gap above every tile)
+   and then runs along the suppliers' belt like a rail. A tile is powered when the cable reaches its node:
+   its LED lights, power runs along its top edge, the outlined number fills and the plate lifts off its base.
+   No JS / reduced motion: everything is powered from the start.
+   ===================================================================== */
+.about__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px clamp(32px, 5vw, 96px);
+  align-items: start;
+}
+/* the lead starts level with the first line of the H2 (eyebrow = 12 px + 22 px margin) */
+.about__text { padding-top: 34px; }
+.about__lead {
+  max-width: 34rem;
+  margin: 0;
+  font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.3125rem);
+  line-height: 1.5;
+  color: var(--fg);
+}
+.about__people { max-width: 34rem; margin: 28px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--wire); }
+.about__people li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--wire);
+}
+.about__name { font-weight: 600; }
+.about__role {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+
+/* above the belt: as much room as between the logos and the rail under them (Bartek 13.12: centre the belt) */
+.about__label.about__label--belt { margin-bottom: 20px; }
+/* sub-label: eyebrow type, a line runs from it to the right edge */
+.about__label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: clamp(64px, 7vw, 112px) 0 var(--row-gap, 28px);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.about__label::after { content: ""; flex: 1; height: 1px; background: var(--wire); }
+
+/* ---------- tiles ---------- */
+.about { --row-gap: 36px; --lift: 6px; }
+.certs {
+  /* flex instead of grid: a shorter last row sits in the middle (Bartek 13.12); the cable follows the nodes */
+  --cols: 4;
+  --col-gap: clamp(20px, 2vw, 28px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--row-gap) var(--col-gap);
+  margin: 0;
+  padding: 0 var(--lift) 0 0;
+  list-style: none;
+}
+.cert { position: relative; display: flex; flex: 0 0 calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols)); min-width: 0; }
+/* node on the cable: in the gap above the tile, straight over its LED; a short drop feeds the tile */
+.cert__node { top: calc(var(--row-gap) / -2); left: calc(1px + var(--pad) + 4.5px); }
+.cert__node::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: calc(var(--row-gap) / 2 - 3px);
+  translate: -50% 0;
+  background: var(--wire);
+  transition: background-color 0.35s;
+}
+.cert.is-lit > .cert__node::after { background: var(--spark); }
+/* base plate: the tile is a module standing on it; it lifts off when powered */
+.cert::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  translate: var(--lift) var(--lift);
+  background: color-mix(in srgb, var(--c-ink) 7%, var(--bg));
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+.cert__card {
+  --pad: clamp(22px, 2vw, 28px);
+  min-height: clamp(220px, 17vw, 260px);
+  transition: translate 0.6s var(--ease-out);
+}
+.cert { --pad: clamp(22px, 2vw, 28px); }
+.cert__card .card__body { position: relative; padding: var(--pad); }
+/* power along the top edge, up to the cut corner */
+.cert__card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% - var(--cut));
+  height: 2px;
+  background: var(--spark);
+  transform-origin: left;
+}
+.cert__num {
+  position: absolute;
+  top: calc(var(--pad) - 0.08em);
+  right: calc(var(--pad) + var(--cut) * 0.3);
+  font-size: min(clamp(3.5rem, 2.6rem + 2.4vw, 5rem), 30cqi);   /* never wider than a third of the tile */
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--c-ink) 9%, var(--bg));
+  -webkit-text-stroke: 1px var(--c-line);
+}
+.cert__kind {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 52%;                   /* keeps clear of the big number */
+  min-height: 2.6em;                /* room for two lines in every tile, so titles start on one line */
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+/* narrowest tiles (phones below ~320 px): "UPRAWNIENIA" must not run into the big number (review 07, 300 px) */
+@container (max-width: 220px) {
+  .cert__kind { letter-spacing: 0.06em; }
+  .cert__num { font-size: 26cqi; }
+}
+.cert__led {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: calc((1.3em - 9px) / 2);
+  border-radius: 50%;
+  background: var(--spark);
+}
+.cert__title {
+  position: relative;
+  margin: clamp(40px, 4.5vw, 64px) 0 0;   /* same top in every tile (Bartek 13.12: titles on one line) */
+  font-size: min(clamp(1.125rem, 0.95rem + 0.5vw, 1.4375rem), 10.5cqi);   /* "REFERENCYJNE" fits the tile */
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.cert__text { position: relative; margin: 10px 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--fg-2); }
+/* unpowered until the cable reaches the node (only when the cable runs and motion is allowed) */
+@media (prefers-reduced-motion: no-preference) {
+  html.has-cable .cert:not(.is-lit) .cert__card { translate: var(--lift) var(--lift); }
+  html.has-cable .cert__card::after { scale: 0 1; transition: scale 0.9s var(--ease-out) 0.1s; }
+  html.has-cable .cert.is-lit .cert__card::after { scale: 1 1; }
+  html.has-cable .cert__led { background: var(--wire); transition: background-color 0.35s; }
+  html.has-cable .cert.is-lit .cert__led { background: var(--spark); }
+  html.has-cable .cert__num { color: transparent; transition: color 0.8s var(--ease-out) 0.15s; }
+  html.has-cable .cert.is-lit .cert__num { color: color-mix(in srgb, var(--c-ink) 9%, var(--bg)); }
+}
+
+/* ---------- suppliers: a belt of logos running along the cable ---------- */
+/* The belt spans exactly between the two cable lines in the margins (x = content edge ∓ pad-x/2), so the logos
+   slide in and out under the cable (Bartek 13.12). The cable comes down one side and runs under the belt as a rail.
+   Every logo sits centred in a cell of the same width, so the drops to the rail stand at equal steps. */
+.suppliers {
+  position: relative;
+  margin: 0 calc(var(--pad-x) / -2);
+}
+.suppliers__window { overflow: hidden; padding: 0 0 26px; }
+.suppliers__track { display: flex; width: max-content; }
+.suppliers__list {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* every logo the same height: tops and bottoms on the same two lines, centres on one line */
+.supplier { position: relative; display: flex; align-items: center; justify-content: center; width: 232px; height: 48px; }
+/* each logo hangs on the cable by a short drop that slides with the belt */
+.supplier::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 20px;
+  translate: -50% 0;
+  background: var(--wire);
+}
+.supplier::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 20px);
+  width: 6px;
+  height: 6px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--fg-2);
+}
+html:not(.has-cable) .supplier::after,
+html:not(.has-cable) .supplier::before { display: none; }
+.supplier img {
+  display: block;
+  width: auto;
+  height: 32px;
+  filter: brightness(0);
+  opacity: 0.5;
+  transition: filter 0.35s, opacity 0.35s;
+}
+.supplier:hover img { filter: none; opacity: 1; }
+/* Insell: the artwork sits high in its file, lowered to the line of the other logos (Bartek 13.12) */
+.supplier--insell img { translate: 0 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .suppliers__track { animation: belt 48s linear infinite; }
+  .suppliers:hover .suppliers__track { animation-play-state: paused; }
+}
+@keyframes belt { to { translate: -50% 0; } }
+/* reduced motion: a still, wrapped row, the copy for the loop is not needed */
+@media (prefers-reduced-motion: reduce) {
+  .suppliers__track { width: auto; }
+  .suppliers__list { flex-wrap: wrap; justify-content: center; row-gap: 28px; }
+  .suppliers__list[aria-hidden] { display: none; }
+  .supplier::after, .supplier::before { display: none; }   /* wrapped rows: drops would cross the logos below */
+}
+
+@media (max-width: 1279px) {
+  .certs { --cols: 2; }
+}
+@media (max-width: 899px) {
+  .about__intro { grid-template-columns: 1fr; }
+  .about__text { padding-top: 0; }
+}
+@media (max-width: 599px) {
+  .about { --row-gap: 32px; --lift: 5px; }
+  .certs { --cols: 1; }
+  .cert__card { min-height: 0; }
+  .supplier { width: 184px; }
+  .supplier img { height: 26px; }
+}
+
+/* =====================================================================
+   08 Kontakt (docs/sekcje/08-kontakt.md, Bartek 13.12): the main phone number is the heading, light and large;
+   it fills with light when the page cable reaches the section. Two addresses as cards (Biuro: where people come,
+   with the route; Adres firmy: for documents), a three-field form, and our own dark street map of Białystok
+   (gen_office_map.py + office.js) where the page cable ends in the office pin. No Google embed: no cookies.
+   ===================================================================== */
+/* padding on the grid, not the section: the map below must reach both screen edges (a negative --gutter margin
+   resolves its % against the section's content box and fell short on wide screens) */
+.contact { padding: var(--section-y) 0 0; }
+.contact__grid { padding-inline: var(--gutter); }
+.contact__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 56px clamp(40px, 6vw, 112px);
+  align-items: start;
+}
+.contact .section__head { max-width: none; }
+.contact__title { margin: 0; font-weight: 400; }
+/* the number: light weight, tabular figures; an outline first, filled with light from below once powered */
+.call {
+  position: relative;
+  display: inline-block;
+  font-size: clamp(3.25rem, 1.9rem + 4.4vw, 6.25rem);
+  /* "723 222 020" is ~5.15 em wide: below ~340 px the number shrinks to the column (review 08, 300 px) */
+  font-size: min(clamp(3.25rem, 1.9rem + 4.4vw, 6.25rem), calc((100vw - 2 * var(--pad-x) - 12px) / 5.3));
+  font-weight: 400;
+  font-stretch: 100%;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.call__fill { position: absolute; inset: 0; color: var(--c-text-inv); }
+.call:hover .call__fill, .call:focus-visible .call__fill { color: var(--c-light); }
+.call:focus-visible { outline: 2px solid var(--c-light); outline-offset: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  html.has-cable .call__num { color: transparent; -webkit-text-stroke: 1px rgb(243 241 236 / 0.45); }
+  html.has-cable .call__fill { clip-path: inset(100% 0 0 0); transition: clip-path 1.1s var(--ease-out), color 0.3s; }
+  html.has-cable .contact.is-lit .call__fill { clip-path: inset(0 0 0 0); }
+}
+.contact__owner {
+  margin: 22px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.contact__lead { max-width: 30rem; margin: 10px 0 0; font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem); color: var(--fg-2); }
+.contact__lines { max-width: 36rem; margin: 32px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--wire); }
+.contact__lines li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--wire);
+}
+.contact__key {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.contact__lines a { font-weight: 600; color: var(--fg); text-decoration: none; font-variant-numeric: tabular-nums; transition: color 0.25s; }
+.contact__lines a:hover, .contact__lines a:focus-visible { color: var(--c-light); }
+
+/* night cards: the frame in the night line colour */
+.contact .card { background: var(--c-line-inv); }
+.places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 40px 0 0; max-width: 36rem; }
+.place .card__body { padding: clamp(20px, 2vw, 26px); }
+.place__kind, .enquiry__kind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.place__led { width: 7px; height: 7px; border-radius: 50%; background: var(--c-light); box-shadow: 0 0 8px rgb(255 226 184 / 0.7); }
+.place__addr { margin: 18px 0 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.place__meta { margin: 8px 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.place__route { margin-top: 20px; }
+
+/* form: three fields, lines instead of boxes; the line under a field charges with light on focus */
+.enquiry .card__body { padding: clamp(24px, 3vw, 40px); }
+.enquiry__lead { margin: 14px 0 8px; font-size: 0.9375rem; color: var(--fg-2); }
+.field { display: block; margin-top: 22px; }
+.field__label {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.field__input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--c-line-inv);
+  border-radius: 0;
+  background: linear-gradient(var(--c-light), var(--c-light)) no-repeat 0 100% / 0 1.5px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--fg);
+  transition: background-size 0.5s var(--ease-out);
+}
+.field__input--area { height: 120px; resize: none; line-height: 1.5; }   /* fixed height: the card must not change size */
+.field__input::placeholder { color: rgb(243 241 236 / 0.35); }
+.field__input:focus { outline: none; background-size: 100% 1.5px; }
+/* invalid field: only the field's icon turns red (Bartek 13.12: no red line over the gold focus line) + the reason in words */
+.field__error {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--fg);
+}
+.field__error[hidden] { display: none; }        /* display: flex above would otherwise beat the hidden attribute */
+/* every field starts with its icon: dim at rest, light while typing, red when the field is wrong */
+.field__box { position: relative; }
+.field__icon { position: absolute; left: 0; top: 18px; width: 16px; height: 16px; color: var(--fg-2); opacity: 0.6; pointer-events: none; transition: color 0.25s, opacity 0.25s; }
+.field__box .field__input { padding-left: 28px; }
+.field__box:focus-within .field__icon { color: var(--c-light); opacity: 1; }
+.field__box:has([aria-invalid="true"]) .field__icon { color: var(--c-accent); opacity: 1; }
+/* "wymagane": quiet, on the right of each label instead of a sentence above the form */
+.field__label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.field__req { font-size: 0.625rem; font-weight: 500; letter-spacing: 0.08em; text-transform: none; color: var(--fg-2); opacity: 0.7; }
+.enquiry__send[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+.enquiry__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.enquiry__status {
+  margin: 26px 0 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--c-light);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.enquiry__status[data-state="error"] { border-left-color: var(--c-accent); }
+.enquiry__send { margin-top: 30px; border: 0; cursor: pointer; font-family: inherit; }
+.enquiry__note { margin: 18px 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--fg-2); }
+.enquiry__note a { color: inherit; }
+
+/* ---------- office map ---------- */
+.office-map {
+  position: relative;
+  height: clamp(340px, 34vw, 520px);
+  margin: clamp(56px, 6vw, 96px) 0 0;
+  overflow: hidden;
+  border-block: 1px solid var(--c-line-inv);
+  background: var(--c-night);
+  --u: 2;
+}
+.office-map__svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.office-map__svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.office-map__svg .office-map__green { fill: rgb(243 241 236 / 0.035); stroke: none; }
+.office-map__svg .office-map__water { fill: rgb(243 241 236 / 0.08); stroke: none; }
+.office-map__stream { stroke: rgb(243 241 236 / 0.14); stroke-width: 1; }
+.office-map__rail { stroke: rgb(243 241 236 / 0.22); stroke-width: 1; }
+.office-map__svg .office-map__building { fill: rgb(243 241 236 / 0.05); stroke: rgb(243 241 236 / 0.12); stroke-width: 0.6; }
+.office-map__service { stroke: rgb(243 241 236 / 0.16); stroke-width: 0.8; }
+/* the office building itself: the one Bartek marked, lit when the cable arrives */
+.office-map__svg .office-map__target { fill: rgb(255 226 184 / 0.22); stroke: var(--c-light); stroke-width: 1.2; transition: fill 0.6s, stroke-opacity 0.6s; }
+.office-map__minor { stroke: rgb(243 241 236 / 0.1); stroke-width: 0.8; }
+.office-map__mid { stroke: rgb(243 241 236 / 0.2); stroke-width: 1.2; }
+.office-map__main { stroke: rgb(243 241 236 / 0.3); stroke-width: 2; }
+/* the avenue is drawn like any main road (Bartek 13.12): the office is inside the complex, not on the avenue */
+.office-map__avenue { stroke: rgb(243 241 236 / 0.3); stroke-width: 2; }
+.office-map__labels text {
+  font-size: calc(10px * var(--u));
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: rgb(243 241 236 / 0.42);
+  paint-order: stroke;
+  stroke: var(--c-night);
+  stroke-width: calc(4px * var(--u));
+  stroke-linejoin: round;
+}
+.office-map__labels .office-map__street--river { font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0.06em; }
+/* the pin: the same ring-and-core as the seat on the realizations map */
+.office-map__glow { r: calc(22px * var(--u)); fill: var(--c-light); opacity: 0.14; }
+.office-map__ring { r: calc(9px * var(--u)); fill: var(--c-night); stroke: var(--c-light); stroke-width: calc(1.5px * var(--u)); }
+.office-map__core { r: calc(4px * var(--u)); fill: var(--c-light); }
+.office-map__name, .office-map__addr { paint-order: stroke; stroke: var(--c-night); stroke-width: calc(4px * var(--u)); stroke-linejoin: round; }
+.office-map__name {
+  transform: translate(calc(18px * var(--u)), calc(-2px * var(--u)));
+  font-size: calc(12px * var(--u));
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--c-text-inv);
+}
+.office-map__addr { transform: translate(calc(18px * var(--u)), calc(14px * var(--u))); font-size: calc(11px * var(--u)); fill: var(--c-text-inv-2); }
+@media (prefers-reduced-motion: no-preference) {
+  html.has-cable .office-map:not(.is-lit) .office-map__ring { stroke: rgb(243 241 236 / 0.34); }
+  html.has-cable .office-map:not(.is-lit) .office-map__core { fill: rgb(243 241 236 / 0.34); }
+  html.has-cable .office-map:not(.is-lit) .office-map__glow { opacity: 0; }
+  html.has-cable .office-map:not(.is-lit) .office-map__target { fill: rgb(243 241 236 / 0.05); stroke-opacity: 0.3; }
+  .office-map__ring, .office-map__core { transition: stroke 0.4s, fill 0.4s; }
+  .office-map__glow { transition: opacity 0.6s; }
+  .office-map.is-lit .office-map__glow { animation: office-glow 2.8s ease-in-out infinite; }
+}
+@keyframes office-glow { 50% { opacity: 0.28; } }
+/* once the cable reaches the office: an impulse runs along the map's top edge (left → right), then back along the
+   bottom edge (right → left), then rests; the same moving-gradient impulse as under the menu items */
+.office-map::before, .office-map::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--c-light), transparent) no-repeat -320px 0 / 320px 100%;
+  filter: drop-shadow(0 0 4px rgb(255 226 184 / 0.8));
+  pointer-events: none;
+  opacity: 0;
+}
+.office-map::before { top: 0; }            /* just inside the border: overflow: hidden clips anything outside */
+.office-map::after { bottom: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .office-map.is-lit::before { animation: map-edge-top 9s linear 0.4s infinite; }
+  .office-map.is-lit::after { animation: map-edge-bottom 9s linear 0.4s infinite; }
+}
+@keyframes map-edge-top {
+  0% { opacity: 1; background-position: -320px 0; }
+  32% { opacity: 1; background-position: calc(100% + 320px) 0; }
+  33%, 100% { opacity: 0; background-position: calc(100% + 320px) 0; }
+}
+@keyframes map-edge-bottom {
+  0%, 30% { opacity: 0; background-position: calc(100% + 320px) 0; }
+  31% { opacity: 1; background-position: calc(100% + 320px) 0; }
+  63% { opacity: 1; background-position: -320px 0; }
+  64%, 100% { opacity: 0; background-position: -320px 0; }
+}
+.office-map__osm {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 0;
+  padding: 6px 10px;
+  background: var(--c-night);
+  font-size: 0.6875rem;
+  color: var(--fg-2);
+}
+.office-map__osm a { color: inherit; }
+
+@media (max-width: 1023px) {
+  .contact__grid { grid-template-columns: 1fr; }
+  .places, .contact__lines { max-width: none; }
+}
+@media (max-width: 599px) {
+  .places { grid-template-columns: 1fr; }
+  .enquiry__send { width: 100%; justify-content: center; }
+  .office-map { height: 62vh; max-height: 460px; }
+}
+
+/* =====================================================================
+   09 Footer (shared partial footer.part.html, Bartek 13.12): the page cable ends in the office pin above; the footer is
+   the switchboard's rating plate: company data in a ruled grid with four screws, then the base line with the privacy link.
+   ===================================================================== */
+.footer {
+  --footer-bg: color-mix(in srgb, var(--c-night), #000 38%);   /* the cabinet base: a step darker than the night sections */
+  padding: clamp(40px, 5vw, 64px) var(--gutter) 28px;
+  background: var(--footer-bg);
+  color: var(--c-text-inv);
+}
+.footer__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 36px; }
+.footer__logo { font-size: 1.25rem; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; text-decoration: none; color: inherit; white-space: nowrap; }
+.footer__nav { display: flex; flex-wrap: wrap; gap: 8px 26px; }
+.footer__nav a, .footer__base a {
+  position: relative;
+  padding: 6px 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-text-inv-2);
+  transition: color 0.25s;
+}
+.footer__nav a:hover, .footer__nav a:focus-visible, .footer__base a:hover, .footer__base a:focus-visible { color: var(--c-light); }
+
+/* the plate: hairline grid (1px gaps over the line colour), a screw in every corner */
+.plate { position: relative; margin: clamp(28px, 3.5vw, 44px) 0 0; padding: 14px; border: 1px solid var(--c-line-inv); }
+.plate__screw {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--c-line-inv);
+  border-radius: 50%;
+}
+.plate__screw::after { content: ""; position: absolute; inset: 50% 1px auto; height: 1px; translate: 0 -50%; rotate: -35deg; background: var(--c-line-inv); }
+.plate__screw:nth-child(1) { top: 4px; left: 4px; }
+.plate__screw:nth-child(2) { top: 4px; right: 4px; }
+.plate__screw:nth-child(3) { bottom: 4px; left: 4px; }
+.plate__screw:nth-child(4) { bottom: 4px; right: 4px; }
+/* a single warm pulse runs once round the plate's frame when the footer comes into view (footer script adds .is-on) */
+.plate__pulse { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; }
+.plate__pulse rect { width: calc(100% - 1px); height: calc(100% - 1px); fill: none; stroke: var(--c-light); stroke-width: 1.5; stroke-dasharray: 0.07 0.93; stroke-dashoffset: 0.07; opacity: 0;
+  filter: drop-shadow(0 0 4px rgb(255 226 184 / 0.8)); }
+@media (prefers-reduced-motion: no-preference) {
+  .plate.is-on .plate__pulse rect { animation: plate-pulse 3.2s cubic-bezier(.45, 0, .25, 1) forwards; }
+}
+@keyframes plate-pulse {
+  0%   { stroke-dashoffset: 0.07; opacity: 0; }
+  8%   { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { stroke-dashoffset: -0.93; opacity: 0; }
+}
+.plate__grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.7fr 0.8fr 1.3fr;
+  gap: 1px;
+  margin: 0;
+  background: rgb(243 241 236 / 0.14);
+}
+.plate__cell { min-width: 0; padding: 14px 18px 16px; background: var(--footer-bg); }   /* one tone: only the hairlines show (Bartek 13.12) */
+.plate__cell dt {
+  font-size: 0.625rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-text-inv-2);
+}
+.plate__cell dd { margin: 8px 0 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 28px;
+  margin-top: 24px;
+  font-size: 0.8125rem;
+  color: var(--c-text-inv-2);
+}
+.footer__base p { margin: 0; }
+.footer__base a { margin-left: auto; }
+@media (max-width: 1279px) {
+  .plate__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 749px) {
+  .plate__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plate__cell--wide { grid-column: 1 / -1; }
+  .footer__base { flex-direction: column; align-items: flex-start; }
+  .footer__base a { margin-left: 0; }
+}
+
+/* =====================================================================
+   Privacy policy page (polityka-prywatnosci.html): night intro, day body with a sticky list of points.
+   ===================================================================== */
+.legal-page { background: var(--c-night); }
+.legal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px var(--gutter);
+  background: var(--c-night);
+  border-bottom: 1px solid rgb(243 241 236 / 0.08);
+  color: var(--c-text-inv);
+}
+.legal-bar .topbar__logo { color: inherit; }
+.legal-bar__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-text-inv-2);
+  transition: color 0.25s;
+}
+.legal-bar__back .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.legal-bar__back:hover, .legal-bar__back:focus-visible { color: var(--c-light); }
+.legal .section__eyebrow::after { display: none; }
+.legal__date { margin: 18px 0 0; font-size: 0.8125rem; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.legal__body { display: grid; grid-template-columns: minmax(200px, 18rem) minmax(0, 46rem); gap: clamp(40px, 6vw, 112px); align-items: start; }
+.legal__toc { position: sticky; top: 32px; }
+.legal__toc ol { margin: 0; padding: 0; list-style: none; counter-reset: toc; border-top: 1px solid var(--wire); }
+.legal__toc li { counter-increment: toc; border-bottom: 1px solid var(--wire); }
+.legal__toc a {
+  display: flex;
+  gap: 14px;
+  padding: 11px 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  color: var(--fg);
+  transition: color 0.25s;
+}
+.legal__toc a::before { content: counter(toc, decimal-leading-zero); min-width: 1.6em; font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.legal__toc a:hover, .legal__toc a:focus-visible { color: var(--c-accent); }
+.legal__point { scroll-margin-top: 24px; }
+.legal__point + .legal__point { margin-top: clamp(36px, 4vw, 52px); padding-top: clamp(36px, 4vw, 52px); border-top: 1px solid var(--wire); }
+.legal__point h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 0 16px;
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.legal__num { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; color: var(--c-accent); font-variant-numeric: tabular-nums; }
+.legal__point p, .legal__point li { font-size: 1rem; line-height: 1.65; color: var(--fg); }
+.legal__point p { margin: 0 0 12px; }
+.legal__point ul { margin: 0 0 12px; padding-left: 1.1em; }
+.legal__point li { margin: 0 0 8px; padding-left: 4px; }
+.legal__point li::marker { color: var(--c-accent); }
+.legal__point a { color: inherit; text-decoration-color: var(--c-accent); text-underline-offset: 3px; }
+@media (max-width: 899px) {
+  .legal__body { grid-template-columns: 1fr; }
+  .legal__toc { position: static; }
+}
+
+/* "na mapie naszych prac" (02 W skrócie) lands on the map itself, whole on screen, just under the bar (Bartek 13.12) */
+.atlas { scroll-margin-top: 16px; }
+
+/* Form fields wrapper: no box of its own; disabled (greyed) until enquiry.js runs, see 08 review */
+.enquiry__fields { display: contents; }
+.enquiry__fields:disabled .field, .enquiry__fields:disabled .enquiry__send { opacity: 0.5; }

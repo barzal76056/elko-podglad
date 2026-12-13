@@ -1,0 +1,8 @@
+/* Loaded only without JavaScript (<noscript> in the head of index.html; review 00).
+   Below 750 px the burger needs menu.js, so the four main links show as a plain row under the logo instead. */
+@media (max-width: 749px) {
+  /* without menu.js the bar never gets its solid background: it scrolls away with the hero instead of floating over text */
+  .topbar, .topbar.is-solid { position: absolute; flex-wrap: wrap; row-gap: 6px; }
+  .burger { display: none; }
+  .topbar__nav { display: flex; flex-wrap: wrap; gap: 4px 18px; width: 100%; margin-left: 0; }
+}
