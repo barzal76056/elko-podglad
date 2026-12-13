@@ -43,7 +43,13 @@
     };
     if (calm.matches) return done();
     menu.classList.add("is-closing");
-    menu.addEventListener("animationend", done, { once: true });
+    // only the menu's own fold-up counts: item animations bubble up here too
+    const end = (e) => {
+      if (e.target !== menu) return;
+      menu.removeEventListener("animationend", end);
+      done();
+    };
+    menu.addEventListener("animationend", end);
   };
 
   burger.addEventListener("click", () => (menu.open ? close() : open()));
@@ -68,6 +74,17 @@
         heading.focus({ preventScroll: true });
       }
     }), calm.matches ? 0 : 260);
+  });
+
+  // Logo = back to the top. With the mobile menu open the page is locked, so close the menu first.
+  const logo = topbar.querySelector(".topbar__logo");
+  logo?.addEventListener("click", (e) => {
+    e.preventDefault();
+    const top = () => {
+      scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+      history.replaceState(null, "", location.pathname + location.search);
+    };
+    menu.open ? close(top) : top();
   });
 
   // The mobile menu makes no sense once the screen becomes wide
