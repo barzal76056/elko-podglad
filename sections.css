@@ -1549,7 +1549,9 @@ html:not(.has-cable) .supplier::before { display: none; }
 .place__led { width: 7px; height: 7px; border-radius: 50%; background: var(--c-light); box-shadow: 0 0 8px rgb(255 226 184 / 0.7); }
 .place__addr { margin: 18px 0 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
 .place__meta { margin: 8px 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--fg-2); font-variant-numeric: tabular-nums; }
-.place__route { margin-top: 20px; }
+/* both cards end with a button: buttons sit on one line even when the texts above differ in height */
+.place__meta { margin-bottom: 20px; }
+.place__route { margin-top: auto; }
 
 /* form: three fields, lines instead of boxes; the line under a field charges with light on focus */
 .enquiry .card__body { padding: clamp(24px, 3vw, 40px); }
