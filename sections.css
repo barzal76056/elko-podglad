@@ -211,11 +211,21 @@ main { position: relative; }
   display: block;
   width: auto;
   height: clamp(26px, 2.6vw, 34px);
-  opacity: 0.62;
-  transition: opacity 0.5s;
 }
+.clients li { opacity: 0.62; transition: opacity 0.5s; }
 .clients .is-crest img { height: clamp(34px, 3.4vw, 44px); }   /* coat of arms: taller, it is narrow */
-.clients img:hover { opacity: 0.9; }
+.clients .is-crest { display: flex; align-items: center; gap: 12px; }
+.clients__name { font-size: 0.875rem; font-weight: 700; line-height: 1.15; }   /* a crest alone does not say whose it is */
+.clients .is-bst img { height: clamp(30px, 3vw, 40px); }                       /* two rows of type: a little taller */
+.clients li:hover { opacity: 0.9; }
+
+/* seven logos: one row where it fits, otherwise 4 + 3 (never a single logo left over) */
+@media (min-width: 1340px) { .clients { flex-wrap: nowrap; justify-content: space-between; gap: 22px; } }
+@media (min-width: 560px) and (max-width: 1339px) {
+  .clients { gap: 11px clamp(28px, 3.5vw, 40px); }   /* the break below counts as a row: 11 + 11 */
+  .clients::before { content: ""; order: 1; flex-basis: 100%; }
+  .clients li:nth-child(n + 5) { order: 2; }
+}
 
 /* 2 × 2 */
 @media (max-width: 1023px) {
@@ -256,12 +266,15 @@ main { position: relative; }
     transition: clip-path 0.7s var(--ease-out);
   }
   html.has-cable .stat.is-lit .stat__fill { clip-path: inset(0 0 0 0); }
-  html.has-cable .clients img { opacity: 0.18; }
-  html.has-cable .stats.is-lit .clients img { opacity: 0.62; }
-  html.has-cable .stats.is-lit .clients li:nth-child(2) img { transition-delay: 0.08s; }
-  html.has-cable .stats.is-lit .clients li:nth-child(3) img { transition-delay: 0.16s; }
-  html.has-cable .stats.is-lit .clients li:nth-child(4) img { transition-delay: 0.24s; }
-  html.has-cable .stats.is-lit .clients li:nth-child(5) img { transition-delay: 0.32s; }
+  html.has-cable .clients li { opacity: 0.18; }
+  html.has-cable .stats.is-lit .clients li { opacity: 0.62; }
+  html.has-cable .stats.is-lit .clients li:hover { opacity: 0.9; }
+  html.has-cable .stats.is-lit .clients li:nth-child(2) { transition-delay: 0.08s; }
+  html.has-cable .stats.is-lit .clients li:nth-child(3) { transition-delay: 0.16s; }
+  html.has-cable .stats.is-lit .clients li:nth-child(4) { transition-delay: 0.24s; }
+  html.has-cable .stats.is-lit .clients li:nth-child(5) { transition-delay: 0.32s; }
+  html.has-cable .stats.is-lit .clients li:nth-child(6) { transition-delay: 0.4s; }
+  html.has-cable .stats.is-lit .clients li:nth-child(7) { transition-delay: 0.48s; }
 }
 
 /* =====================================================================
@@ -578,6 +591,7 @@ html:not(.has-cable) .process__list li::after { display: none; }
   color: var(--fg-2);                  /* full secondary colour (review 06a: faded text was 2.5:1); the hollow dot and
                                           light border mark the side that is not acting */
 }
+.step__who > .step__firm:not(.step__who-label) { letter-spacing: 0.08em; text-transform: none; }   /* the name keeps its own case: ELKo-tech */
 .step__who > span:not(.step__who-label)::after {
   content: "";
   position: absolute;
@@ -866,7 +880,7 @@ html.is-locked { overflow: hidden; }
   opacity: 0.55;
   translate: 0 calc(-9px * var(--u));
 }
-.map__towns .is-city { font-size: calc(12px * var(--u)); opacity: 0.8; translate: 0 0; }
+.map__towns .is-city { font-size: calc(12px * var(--u)); opacity: 0.8; translate: calc(44px * var(--u)) calc(-9px * var(--u)); }   /* beside the office marker on the west edge of the city */
 .map__feeds path { fill: none; stroke: var(--c-light); stroke-width: calc(1px * var(--u)); stroke-opacity: 0.22; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .map__halo { r: calc(13px * var(--u)); fill: var(--c-light); opacity: 0.1; transition: opacity 0.4s; }
 .map__dot { r: calc(4px * var(--u)); fill: var(--c-light); stroke: var(--bg); stroke-width: calc(2px * var(--u)); }
@@ -900,8 +914,8 @@ html.is-locked { overflow: hidden; }
   letter-spacing: 0.14em;
   text-transform: uppercase;
   fill: var(--c-light);
-  translate: calc(-14px * var(--u)) calc(3.5px * var(--u));
-  text-anchor: end;
+  translate: 0 calc(-15px * var(--u));      /* above: the villages with works crowd in on the left */
+  text-anchor: middle;
   paint-order: stroke;
   stroke: var(--c-night);
   stroke-width: calc(4px * var(--u));
@@ -1429,7 +1443,7 @@ html:not(.has-cable) .supplier::before { display: none; }
 /* Insell: the artwork sits high in its file, lowered to the line of the other logos (Bartek 13.12) */
 .supplier--insell img { translate: 0 4px; }
 @media (prefers-reduced-motion: no-preference) {
-  .suppliers__track { animation: belt 48s linear infinite; }
+  .suppliers__track { animation: belt 40s linear infinite; }
   .suppliers:hover .suppliers__track { animation-play-state: paused; }
 }
 @keyframes belt { to { translate: -50% 0; } }
