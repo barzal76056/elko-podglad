@@ -688,24 +688,6 @@ html.is-scrolled .topbar { top: 0; }
 }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 
-.hero__quote {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: end;
-  max-width: 17rem;
-  margin: 0;
-  padding-left: 16px;
-  border-left: 1px solid var(--c-accent);
-}
-.hero__quote blockquote { margin: 0; font-size: 0.9375rem; line-height: 1.45; }
-.hero__quote figcaption {
-  margin-top: 8px;
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c-text-inv-2);
-}
-
 @media (max-width: 1279px) and (orientation: landscape) {
   .hero__shade {
     background:
@@ -716,7 +698,6 @@ html.is-scrolled .topbar { top: 0; }
 @media (max-width: 1279px) {
   .hero__inner { grid-template-columns: minmax(0, 40rem); padding-top: 100px; }
   .hero__content { grid-column: 1; }
-  .hero__quote { display: none; }
 }
 @media (max-width: 1279px) and (orientation: landscape) {
   .hero__inner { grid-template-columns: minmax(0, min(40rem, 52vw)); }
@@ -736,12 +717,11 @@ html.is-scrolled .topbar { top: 0; }
   .hero__title .line:nth-child(2) > span { animation-delay: 0.45s; }
   .hero__title .line:nth-child(3) > span { animation-delay: 0.55s; }
   .hero__title .line:nth-child(4) > span { animation-delay: 0.65s; }
-  .hero__eyebrow, .hero__lead, .hero__actions, .hero__quote, .topbar { animation: rise-in 1s var(--ease-out) both; }
+  .hero__eyebrow, .hero__lead, .hero__actions, .topbar { animation: rise-in 1s var(--ease-out) both; }
   .topbar { animation-delay: 0.2s; }
   .hero__eyebrow { animation-delay: 0.25s; }
   .hero__lead { animation-delay: 0.8s; }
   .hero__actions { animation-delay: 0.9s; }
-  .hero__quote { animation-delay: 1.3s; }
 
   .pulse { animation: pulse-flow var(--dur) linear var(--del) infinite; }
   /* travel time and start delay per wire (build.py gives each wire its class) */

@@ -1526,6 +1526,7 @@ html:not(.has-cable) .supplier::before { display: none; }
   text-transform: uppercase;
   color: var(--fg-2);
 }
+.contact__val { font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
 .contact__lines a { font-weight: 600; color: var(--fg); text-decoration: none; font-variant-numeric: tabular-nums; transition: color 0.25s; }
 .contact__lines a:hover, .contact__lines a:focus-visible { color: var(--c-light); }
 
