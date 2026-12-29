@@ -12,14 +12,21 @@
 }
 
 :root {
-  --c-accent: #d2141e;          /* candidate, to be checked against the vector logo */
-  --c-accent-hover: #e8262f;
-  --c-night: #0b111c;           /* average sky colour of the hero photo (v3), background under the image */
-  --c-ink: #0e1116;
+  /* blue and gold (Bartek, 29.12.2026): gold replaced the red of the first version everywhere except form errors */
+  --c-accent: #ffcb7d;          /* main button, accents on the blue; text on it is --c-ink */
+  --c-accent-hover: #ffd595;
+  --c-accent-day: #c27a00;      /* the same gold for dots, nodes and the cable on white: #ffcb7d is invisible there */
+  --c-accent-ink: #1b4474;      /* small accent text on white (numbers) */
+  --c-logo: #ffcb7d;            /* "EL" in the logo; the red version was #ff504c */
+  --c-error: #ff504c;           /* form errors only */
+  --c-night: #1b4474;           /* dusk blue (client, 29.12.2026): sky of the hero photo, hero, figures, offer drawings */
+  --c-deep: #112a4d;            /* deeper blue: header bar and every dark section from the realizations down */
+  --c-base: #0c2140;            /* footer */
+  --c-ink: #0f1d2e;
   --c-text-inv: #f3f1ec;
-  --c-text-inv-2: rgb(243 241 236 / 0.72);
-  --c-line-inv: rgb(243 241 236 / 0.28);
-  --c-light: #ffe2b8;           /* warm light, ~3000 K: pulses and torch */
+  --c-text-inv-2: rgb(243 241 236 / 0.8);
+  --c-line-inv: rgb(243 241 236 / 0.36);
+  --c-light: #ffcb7d;           /* street-lamp light: pulses, nodes, torch */
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --cut: 12px;                  /* cut corner of buttons */
@@ -54,7 +61,7 @@ a { color: inherit; }
   min-height: 52px;
   padding: 0 26px;
   background: var(--bg);
-  color: #fff;
+  color: var(--c-ink);
   font-size: 0.8125rem;
   font-weight: 700;
   font-stretch: 112%;
@@ -68,6 +75,7 @@ a { color: inherit; }
 .btn--ghost {
   /* outline with a cut corner: background = line, ::before = fill 1 px smaller with the same cut */
   --bg: var(--c-line-inv);
+  color: #fff;
   position: relative;
   isolation: isolate;
 }
@@ -76,14 +84,14 @@ a { color: inherit; }
   position: absolute;
   inset: 1px;
   z-index: -1;
-  background: rgb(8 12 20 / 0.55);
+  background: rgb(22 57 106 / 0.55);
   clip-path: polygon(0 0, calc(100% - var(--cut) + 0.6px) 0, 100% calc(var(--cut) - 0.6px), 100% 100%, 0 100%);
   transition: background-color 0.25s var(--ease-out);
 }
 .btn--ghost:hover::before { background: rgb(243 241 236 / 0.08); }
-/* Circuit frame with pulses (buttons.js). The red button has the frame too; it lights up on hover. */
+/* Circuit frame with pulses (buttons.js). The gold button has it too, on hover only. */
 .btn.has-spark { position: relative; isolation: isolate; }
-.btn.has-spark.btn--ghost { --bg: rgb(8 12 20 / .55); }          /* the frame is drawn by SVG, only the fill here */
+.btn.has-spark.btn--ghost { --bg: rgb(22 57 106 / .55); }          /* the frame is drawn by SVG, only the fill here */
 .btn.has-spark.btn--ghost:hover { --bg: rgb(243 241 236 / .08); }
 .btn.has-spark.btn--ghost::before { display: none; }
 .spark {
@@ -94,10 +102,38 @@ a { color: inherit; }
 }
 .spark path { fill: none; vector-effect: non-scaling-stroke; }
 .spark__line { stroke: rgb(243 241 236 / .32); stroke-width: 1.5px; transition: stroke .5s var(--ease-out); }
-.btn:not(.btn--ghost) .spark__line { stroke: rgb(255 255 255 / .38); }
 .btn.has-spark:hover .spark__line,
 .btn.has-spark:focus-visible .spark__line { stroke: rgb(255 226 184 / .75); }
 .spark__pulse { stroke: var(--c-light); stroke-width: 2px; stroke-linecap: round; filter: drop-shadow(0 0 3px rgb(255 226 184 / .9)); }
+/* the gold pulse cannot run on a gold edge: on hover the gold fill steps back and the pulse runs in the blue gap around it.
+   The blue layer never changes; at rest the fill reaches 1 px past the edge and covers it, so nothing has to switch on the way back. */
+.btn.has-spark:not(.btn--ghost) { --gap: -1px; --bg: var(--c-accent-ink); }
+.btn.has-spark:not(.btn--ghost)::before {
+  --e: calc(2px + var(--gap));        /* the layer is 2 px larger than the button on every side */
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  background: var(--c-accent);
+  clip-path: polygon(
+    var(--e) var(--e),
+    calc(100% - 2px - var(--cut) - 0.414 * var(--gap)) var(--e),
+    calc(100% - var(--e)) calc(2px + var(--cut) + 0.414 * var(--gap)),
+    calc(100% - var(--e)) calc(100% - var(--e)),
+    var(--e) calc(100% - var(--e)));
+  transition: clip-path .42s cubic-bezier(.45, 0, .25, 1), background-color .42s cubic-bezier(.45, 0, .25, 1);
+}
+.btn.has-spark:not(.btn--ghost) .spark { opacity: 0; transition: opacity .25s ease-out; }   /* frame and pulse fade together */
+.btn.has-spark:not(.btn--ghost) .spark__line { stroke: rgb(255 203 125 / .45); }
+.btn:not(.btn--ghost) .spark__pulse { stroke-width: 4px; stroke-linecap: butt; }   /* half of it is cut off by the edge */
+@media (hover: hover) {
+  .btn.has-spark:not(.btn--ghost):hover { --gap: 5px; }
+  .btn.has-spark:not(.btn--ghost):hover::before { background: var(--c-accent-hover); transition-duration: .3s; }
+  .btn.has-spark:not(.btn--ghost):hover .spark { opacity: 1; }
+}
+.btn.has-spark:not(.btn--ghost):focus-visible { --gap: 5px; }
+.btn.has-spark:not(.btn--ghost):focus-visible::before { background: var(--c-accent-hover); }
+.btn.has-spark:not(.btn--ghost):focus-visible .spark { opacity: 1; }
 .btn--small { min-height: 42px; padding: 0 18px; font-size: 0.75rem; }
 
 /* ---------- Contact bar (desktop): glass, hides on scroll ----------
@@ -116,7 +152,7 @@ a { color: inherit; }
     gap: 24px;
     height: var(--utility-h);
     padding: 0 var(--gutter);
-    background: rgb(11 17 28 / 0.38);
+    background: rgb(16 44 84 / 0.5);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
     backdrop-filter: blur(14px) saturate(1.2);
     box-shadow: 0 1px 0 rgb(243 241 236 / 0.09);
@@ -156,7 +192,7 @@ html.is-scrolled .topbar { top: 0; }
 /* from the first scroll: solid dark background (no glass), slimmer bar; nothing shows through */
 .topbar.is-solid {
   padding-block: 12px;
-  background: var(--c-night);
+  background: var(--c-deep);
   box-shadow: 0 1px 0 rgb(243 241 236 / 0.08);
 }
 .topbar__logo {
@@ -167,7 +203,24 @@ html.is-scrolled .topbar { top: 0; }
   text-decoration: none;
   white-space: nowrap;
 }
-.topbar__logo-el { color: var(--c-accent); }
+.topbar__logo-el { color: var(--c-logo); }
+/* the owner's name to the right of the logo, after a thin rule (Bartek, 29.12.2026) */
+.topbar__logo, .footer__logo { display: inline-flex; align-items: baseline; line-height: 1.1; }
+.logo__owner {
+  margin-left: 0.6em;
+  padding-left: 0.8em;
+  border-left: 1px solid var(--c-line-inv);
+  font-size: 0.75em;
+  font-weight: 500;
+  font-stretch: 100%;
+  letter-spacing: 0.01em;
+  color: var(--c-text-inv-2);
+}
+/* foldable cover screens: no room beside the logo, the name goes under it */
+@media (max-width: 340px) {
+  .topbar__logo, .footer__logo { display: inline-grid; }
+  .logo__owner { margin: 3px 0 0; padding: 0; border: 0; font-size: 0.65em; letter-spacing: 0.09em; }
+}
 .topbar__nav { display: flex; gap: 26px; margin-left: auto; }
 .topbar__nav a {
   position: relative;
@@ -369,7 +422,7 @@ html.is-scrolled .topbar { top: 0; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: 52px; padding: 0 18px;
   background: var(--c-accent);
-  color: #fff;
+  color: var(--c-ink);
   font-weight: 700; font-stretch: 112%; font-size: 1rem; letter-spacing: .04em;
   text-decoration: none;
   white-space: nowrap;
@@ -378,7 +431,7 @@ html.is-scrolled .topbar { top: 0; }
 .menu__call { min-width: 0; }   /* a long name must not push the button past the screen */
 .menu__call span { display: grid; gap: 3px; min-width: 0; white-space: normal; font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; }
 .menu__call small { font-size: .625rem; font-weight: 500; font-stretch: 100%; letter-spacing: .06em; text-transform: none; opacity: .8; }
-.menu__call--2 { position: relative; background: rgb(243 241 236 / .1); }
+.menu__call--2 { position: relative; background: rgb(243 241 236 / .1); color: var(--c-text-inv); }
 .menu__mail {
   padding: 10px 0 4px;
   font-size: 1rem; font-weight: 600;
@@ -542,7 +595,12 @@ html.is-scrolled .topbar { top: 0; }
   .hero__stage { --fx: 0.74; }
 }
 @media (max-width: 1023px) and (orientation: portrait) {
-  .hero__stage { --fx: 0.62; top: 30%; }
+  /* the photo ends above the bottom of the hero here: it fades out by itself */
+  .hero__stage {
+    --fx: 0.62; top: 30%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
+  }
 }
 .hero__img {
   position: absolute;
@@ -570,7 +628,6 @@ html.is-scrolled .topbar { top: 0; }
     #000 0%, rgb(0 0 0 / 0.75) 35%, rgb(0 0 0 / 0.25) 70%, transparent 100%);
   -webkit-mask-image: var(--mask);
   mask-image: var(--mask);
-  filter: brightness(1.45) saturate(1.08);
 }
 .hero__glow {
   position: absolute;
@@ -619,15 +676,15 @@ html.is-scrolled .topbar { top: 0; }
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(to bottom, rgb(5 8 14 / 0.55), transparent 22%),
-    linear-gradient(to top, rgb(11 17 28 / 0.6), transparent 35%);
+    linear-gradient(to bottom, rgb(22 57 106 / 0.5), transparent 22%),
+    linear-gradient(to top, rgb(27 68 116 / 0.5), transparent 35%);
   pointer-events: none;
 }
 @media (max-width: 1023px) and (orientation: portrait) {
   .hero__shade {
     background:
-      linear-gradient(to bottom, rgb(5 8 14 / 0.55), transparent 18%),
-      linear-gradient(to top, rgb(11 17 28 / 0.9) 0%, rgb(11 17 28 / 0.7) 40%, transparent 62%);
+      linear-gradient(to bottom, rgb(22 57 106 / 0.5), transparent 18%),
+      linear-gradient(to top, rgb(27 68 116) 0%, rgb(27 68 116 / 0.92) 22%, rgb(27 68 116 / 0.72) 42%, transparent 62%);
   }
 }
 
@@ -691,8 +748,8 @@ html.is-scrolled .topbar { top: 0; }
 @media (max-width: 1279px) and (orientation: landscape) {
   .hero__shade {
     background:
-      linear-gradient(to bottom, rgb(5 8 14 / 0.55), transparent 22%),
-      linear-gradient(to right, rgb(5 8 14 / 0.65), transparent 65%);
+      linear-gradient(to bottom, rgb(22 57 106 / 0.5), transparent 22%),
+      linear-gradient(to right, rgb(22 57 106 / 0.65), transparent 65%);
   }
 }
 @media (max-width: 1279px) {

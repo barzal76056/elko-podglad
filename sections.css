@@ -5,9 +5,9 @@
 
 :root {
   --section-y: clamp(64px, 7vw, 112px);    /* vertical padding of every section (tightened 2026-12-12, Bartek: too much white space) */
-  --c-day: #f4f5f6;                        /* light section background */
+  --c-day: #eef3f8;                        /* light section background */
   --c-day-2: #ffffff;                      /* second light background (two light sections in a row) */
-  --c-text-2: #5a6068;                     /* secondary text on light */
+  --c-text-2: #50606f;                     /* secondary text on light */
   --c-line: rgb(14 17 22 / 0.16);          /* lines on light (ink, low opacity) */
 }
 
@@ -27,13 +27,17 @@
 }
 .section--day {
   --wire: var(--c-line);
-  --spark: var(--c-accent);
+  --spark: var(--c-accent-day);
   --halo: none;
   --bg: var(--c-day);
   --fg: var(--c-ink);
   --fg-2: var(--c-text-2);
 }
 .section--day + .section--day { --bg: var(--c-day-2); }
+/* the page starts in the lighter blue; from the realizations on every dark section is the deeper one (Bartek, 29.12.2026) */
+.works, .atlas-section, .contact { --c-night: var(--c-deep); }
+/* white cards stand out from the pale blue section */
+.offer .card, .about .cert__card { --bg: #fff; }
 
 /* ---------- Node: a small ring on the cable; lights up when the cable head reaches it ---------- */
 .node {
@@ -112,9 +116,9 @@ main { position: relative; }
 .cable__laid--night { stroke: rgb(243 241 236 / 0.34); }
 .cable__laid--day { stroke: rgb(14 17 22 / 0.22); }
 .cable__head--night { fill: var(--c-light); filter: drop-shadow(0 0 5px rgb(255 226 184 / 0.9)); }
-.cable__head--day { fill: var(--c-accent); }
+.cable__head--day { fill: var(--c-accent-day); }
 .cable__glow--night { stroke: var(--c-light); stroke-width: 2; }
-.cable__glow--day { stroke: var(--c-accent); stroke-width: 2; }
+.cable__glow--day { stroke: var(--c-accent-day); stroke-width: 2; }
 
 /* =====================================================================
    02 W skrócie: narrow stats band, bottom of the night block under the hero
@@ -258,7 +262,7 @@ main { position: relative; }
 /* numbers start as an outline and fill with light from the bottom when the cable reaches them;
    only when the cable script runs (otherwise the numbers are simply solid) */
 @media (prefers-reduced-motion: no-preference) {
-  html.has-cable .stat__value { color: transparent; -webkit-text-stroke: 1.25px rgb(243 241 236 / 0.55); }
+  html.has-cable .stat__value { color: transparent; -webkit-text-stroke: 1.25px rgb(243 241 236 / 0.75); }
   html.has-cable .stat__fill {
     color: var(--c-text-inv);
     -webkit-text-stroke: 0;
@@ -343,7 +347,7 @@ main { position: relative; }
   color: var(--fg-2);
   font-variant-numeric: tabular-nums;
 }
-.offer-item__label span { color: var(--c-accent); }
+.offer-item__label span { color: var(--c-accent-ink); }
 .offer-item__title {
   margin: 18px 0 0;
   font-size: clamp(1.625rem, 2.4vw, 2.25rem);
@@ -411,12 +415,12 @@ main { position: relative; }
 
 /* scene vocabulary: structures in the colour of the laid night cable, cable in the ground dashed,
    the warm light only where power has arrived. The markup holds the lit state (no JS = still picture). */
-.sc-line { fill: none; stroke: rgb(243 241 236 / 0.34); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.sc-thin { fill: none; stroke: rgb(243 241 236 / 0.16); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.sc-wire { fill: none; stroke: rgb(243 241 236 / 0.26); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.sc-head { fill: var(--c-night); stroke: rgb(243 241 236 / 0.34); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.sc-line { fill: none; stroke: rgb(243 241 236 / 0.72); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.sc-thin { fill: none; stroke: rgb(243 241 236 / 0.42); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sc-wire { fill: none; stroke: rgb(243 241 236 / 0.55); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.sc-head { fill: var(--c-night); stroke: rgb(243 241 236 / 0.72); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .sc-fig { fill: none; stroke: rgb(243 241 236 / 0.7); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.sc-paint { fill: rgb(243 241 236 / 0.1); }
+.sc-paint { fill: rgb(243 241 236 / 0.32); }
 .sc-lit { fill: var(--c-light); filter: drop-shadow(0 0 5px rgb(255 226 184 / 0.9)); }
 .sc-litline { fill: none; stroke: var(--c-light); stroke-width: 1.5; vector-effect: non-scaling-stroke;
   filter: drop-shadow(0 0 4px rgb(255 226 184 / 0.7)); }
@@ -427,9 +431,9 @@ main { position: relative; }
   filter: drop-shadow(0 0 3px rgb(255 226 184 / 0.9)); opacity: 0; }
 .sc-bolt { fill: none; stroke: var(--c-light); stroke-width: 2; stroke-linejoin: miter; vector-effect: non-scaling-stroke;
   filter: drop-shadow(0 0 6px rgb(255 226 184 / 0.9)); opacity: 0; }
-.sc-label { font: 600 8.5px/1 Archivo, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; fill: rgb(243 241 236 / 0.42); }
+.sc-label { font: 600 8.5px/1 Archivo, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; fill: rgb(243 241 236 / 0.82); }
 .sc-label--case { text-transform: none; }   /* "nN": the voltage symbol keeps its letter case */
-.sc-caption { font: 600 9px/1 Archivo, sans-serif; letter-spacing: 0.18em; fill: rgb(243 241 236 / 0.55); }
+.sc-caption { font: 600 9px/1 Archivo, sans-serif; letter-spacing: 0.18em; fill: rgb(243 241 236 / 0.88); }
 .sc-caption tspan { fill: var(--c-light); }
 
 .offer__outro {
@@ -523,7 +527,7 @@ html:not(.has-cable) .process__list li::after { display: none; }
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: var(--c-accent);
+  color: var(--c-accent-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -571,17 +575,37 @@ html:not(.has-cable) .process__list li::after { display: none; }
   text-transform: uppercase;
   color: var(--fg-2);
 }
-/* chip border along the cut corner too: same technique as .card */
+/* small framed labels: filters, map switch, who-acts tags. A real CSS border is always a whole number of device pixels,
+   so all sides look the same at 125% and 150% Windows scaling (two stacked clip-paths blurred some of them).
+   The clip only takes the corner off and reaches past the box, the ::after draws the border along the cut. */
+.chip, .map__view:last-child, .step__who > span:not(.step__who-label) {
+  --k: 8px;
+  --w: 0.9px;                       /* thickness of the line along the cut */
+  position: relative;
+  border: 1px solid var(--chip-line);
+  background: var(--chip-fill, var(--bg));
+  clip-path: polygon(-2px -2px, calc(100% - var(--k) - 2px) -2px, calc(100% + 2px) calc(var(--k) + 2px), calc(100% + 2px) calc(100% + 2px), -2px calc(100% + 2px));
+}
+.chip::after, .map__view:last-child::after, .step__who > span:not(.step__who-label)::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: var(--k);
+  height: var(--k);
+  background: linear-gradient(45deg, transparent calc(50% - var(--w) - 0.2px), var(--chip-line) calc(50% - var(--w)));
+}
+/* at 125-175% a 1px border is one device pixel, so the drawn cut has to get thinner with it */
+@media (min-resolution: 1.2dppx) and (max-resolution: 1.95dppx) {
+  .chip, .map__view:last-child, .step__who > span:not(.step__who-label) { --w: 0.5px; }
+}
 .step__who > span:not(.step__who-label) {
   --chip-line: var(--c-line);
-  position: relative;
-  isolation: isolate;
+  --k: 7px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 13px 8px 11px;
-  background: var(--chip-line);
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  padding: 7px 12px 7px 10px;
   font-size: 0.75rem;
   font-weight: 600;
   font-stretch: 112%;
@@ -592,14 +616,6 @@ html:not(.has-cable) .process__list li::after { display: none; }
                                           light border mark the side that is not acting */
 }
 .step__who > .step__firm:not(.step__who-label) { letter-spacing: 0.08em; text-transform: none; }   /* the name keeps its own case: ELKo-tech */
-.step__who > span:not(.step__who-label)::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
-  background: var(--bg);
-  clip-path: polygon(0 0, calc(100% - 6px + 0.6px) 0, 100% calc(6px - 0.6px), 100% 100%, 0 100%);
-}
 .step__who > span:not(.step__who-label)::before {
   content: "";
   width: 7px;
@@ -866,8 +882,8 @@ html.is-locked { overflow: hidden; }
 .map__svg .map__border, .map__svg .map__feeds path { vector-effect: none; }
 
 .map__district { fill: none; stroke: var(--c-line-inv); stroke-width: 1; stroke-opacity: 0.45; }
-.map__border { fill: rgb(243 241 236 / 0.025); stroke: var(--c-line-inv); stroke-width: calc(1.5px * var(--u)); }
-.map__city { fill: rgb(243 241 236 / 0.05); stroke: var(--c-line-inv); stroke-width: 1; stroke-dasharray: 2 3; }
+.map__border { fill: rgb(243 241 236 / 0.05); stroke: var(--c-line-inv); stroke-width: calc(1.5px * var(--u)); }
+.map__city { fill: rgb(243 241 236 / 0.09); stroke: var(--c-line-inv); stroke-width: 1; stroke-dasharray: 2 3; }
 .map__reach circle { r: calc(1.7px * var(--u)); fill: var(--c-light); opacity: 0.32; }
 .map__towns text {
   font-size: calc(10px * var(--u));
@@ -981,16 +997,12 @@ html.is-locked { overflow: hidden; }
 /* list of works */
 .sites__filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
 .chip {
-  --chip-line: var(--c-line-inv);
-  position: relative;
-  isolation: isolate;
+  --chip-line: rgb(243 241 236 / 0.5);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px 10px 12px;
-  border: 0;
-  background: var(--chip-line);
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  min-height: 34px;
+  padding: 0 14px 0 12px;
   font: inherit;
   font-size: 0.75rem;
   font-weight: 600;
@@ -1000,19 +1012,14 @@ html.is-locked { overflow: hidden; }
   text-transform: uppercase;
   color: var(--fg-2);
   cursor: pointer;
-  transition: color 0.25s;
-}
-.chip::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
-  background: var(--bg);
-  clip-path: polygon(0 0, calc(100% - 6px + 0.6px) 0, 100% calc(6px - 0.6px), 100% 100%, 0 100%);
+  transition: color 0.25s, background-color 0.25s, border-color 0.25s;
 }
 .chip span { color: var(--spark); font-variant-numeric: tabular-nums; }
-.chip:hover, .chip:focus-visible { color: var(--fg); outline: none; --chip-line: rgb(243 241 236 / 0.5); }
-.chip.is-on { --chip-line: var(--c-light); color: var(--fg); }
+.chip:hover, .chip:focus-visible { color: var(--fg); outline: none; --chip-line: var(--fg); }
+/* the chosen filter is filled, like the chosen map view next to it */
+.chip.is-on { --chip-line: var(--c-light); --chip-fill: var(--c-light); color: var(--c-ink); }
+.chip.is-on span { color: inherit; }
+.chip.is-on:focus-visible { --chip-line: var(--fg); }
 
 .sites__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--wire); }
 /* the scope of work opens only for the pinned work (click), smoothly: a hover never changes the height of the list,
@@ -1129,15 +1136,15 @@ html.is-locked { overflow: hidden; }
   top: 14px;
   right: calc(var(--cut) + 10px);
   display: flex;
-  gap: 1px;
-  padding: 1px;
-  background: var(--c-line-inv);
 }
 .map__views[hidden] { display: none; }
 .map__view {
-  padding: 9px 12px;
-  border: 0;
-  background: var(--c-night);
+  --chip-line: rgb(243 241 236 / 0.5);
+  --chip-fill: var(--c-night);
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--chip-line);
+  background: var(--chip-fill);
   font: inherit;
   font-size: 0.6875rem;
   font-weight: 600;
@@ -1147,10 +1154,12 @@ html.is-locked { overflow: hidden; }
   text-transform: uppercase;
   color: var(--fg-2);
   cursor: pointer;
-  transition: color 0.25s, background-color 0.25s;
+  transition: color 0.25s, background-color 0.25s, border-color 0.25s;
 }
-.map__view:hover, .map__view:focus-visible { color: var(--fg); outline: none; }
-.map__view.is-on { background: var(--c-light); color: var(--c-night); }
+.map__view:first-child { border-right-width: 0; }
+.map__view:last-child { border-left-width: 0; }     /* the filled one closes the frame: no double line between them */
+.map__view:hover, .map__view:focus-visible { color: var(--fg); outline: none; --chip-line: var(--fg); }
+.map__view.is-on { --chip-line: var(--c-light); --chip-fill: var(--c-light); color: var(--c-ink); }
 @media (max-width: 899px) {
   .map__views { right: var(--gutter); top: 10px; }
 }
@@ -1508,7 +1517,7 @@ html:not(.has-cable) .supplier::before { display: none; }
 .call:hover .call__fill, .call:focus-visible .call__fill { color: var(--c-light); }
 .call:focus-visible { outline: 2px solid var(--c-light); outline-offset: 6px; }
 @media (prefers-reduced-motion: no-preference) {
-  html.has-cable .call__num { color: transparent; -webkit-text-stroke: 1px rgb(243 241 236 / 0.45); }
+  html.has-cable .call__num { color: transparent; -webkit-text-stroke: 1px rgb(243 241 236 / 0.7); }
   html.has-cable .call__fill { clip-path: inset(100% 0 0 0); transition: clip-path 1.1s var(--ease-out), color 0.3s; }
   html.has-cable .contact.is-lit .call__fill { clip-path: inset(0 0 0 0); }
 }
@@ -1570,6 +1579,30 @@ html:not(.has-cable) .supplier::before { display: none; }
 
 /* form: three fields, lines instead of boxes; the line under a field charges with light on focus */
 .enquiry .card__body { padding: clamp(24px, 3vw, 40px); }
+/* the frame carries a soft pulse of light (frame.js), the same as the edges of the office map below. The form itself is not
+   clipped, so the glow can spread outside: ::before draws the frame, ::after the fill inside it */
+.enquiry.card { background: none; clip-path: none; --frame: rgb(243 241 236 / 0.42); }
+.enquiry.card::before {
+  inset: 0;
+  background: var(--frame);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  transition: background-color 0.4s;
+}
+.enquiry.card::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--bg);
+  clip-path: polygon(0 0, calc(100% - var(--cut) + 0.6px) 0, 100% calc(var(--cut) - 0.6px), 100% 100%, 0 100%);
+}
+.enquiry__pulse { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.5s; }
+.enquiry__light-core { stop-color: var(--c-light); }
+.enquiry__light-end { stop-color: var(--c-light); stop-opacity: 0; }
+.enquiry__glow { filter: drop-shadow(0 0 4px rgb(255 226 184 / 0.8)); }     /* the same glow as on the office map */
+/* while someone fills the form in, nothing moves: the pulse fades and the whole frame stays lit */
+.enquiry:focus-within { --frame: rgb(255 226 184 / 0.7); }
+.enquiry:focus-within .enquiry__pulse { opacity: 0; }
 .enquiry__lead { margin: 14px 0 8px; font-size: 0.9375rem; color: var(--fg-2); }
 .field { display: block; margin-top: 22px; }
 .field__label {
@@ -1596,7 +1629,7 @@ html:not(.has-cable) .supplier::before { display: none; }
   transition: background-size 0.5s var(--ease-out);
 }
 .field__input--area { height: 120px; resize: none; line-height: 1.5; }   /* fixed height: the card must not change size */
-.field__input::placeholder { color: rgb(243 241 236 / 0.35); }
+.field__input::placeholder { color: rgb(243 241 236 / 0.66); }
 .field__input:focus { outline: none; background-size: 100% 1.5px; }
 /* invalid field: only the field's icon turns red (Bartek 13.12: no red line over the gold focus line) + the reason in words */
 .field__error {
@@ -1614,7 +1647,7 @@ html:not(.has-cable) .supplier::before { display: none; }
 .field__icon { position: absolute; left: 0; top: 18px; width: 16px; height: 16px; color: var(--fg-2); opacity: 0.6; pointer-events: none; transition: color 0.25s, opacity 0.25s; }
 .field__box .field__input { padding-left: 28px; }
 .field__box:focus-within .field__icon { color: var(--c-light); opacity: 1; }
-.field__box:has([aria-invalid="true"]) .field__icon { color: var(--c-accent); opacity: 1; }
+.field__box:has([aria-invalid="true"]) .field__icon { color: var(--c-error); opacity: 1; }
 /* "wymagane": quiet, on the right of each label instead of a sentence above the form */
 .field__label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .field__req { font-size: 0.625rem; font-weight: 500; letter-spacing: 0.08em; text-transform: none; color: var(--fg-2); opacity: 0.7; }
@@ -1628,7 +1661,7 @@ html:not(.has-cable) .supplier::before { display: none; }
   line-height: 1.5;
   color: var(--fg);
 }
-.enquiry__status[data-state="error"] { border-left-color: var(--c-accent); }
+.enquiry__status[data-state="error"] { border-left-color: var(--c-error); }
 .enquiry__send { margin-top: 30px; border: 0; cursor: pointer; font-family: inherit; }
 .enquiry__note { margin: 18px 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--fg-2); }
 .enquiry__note a { color: inherit; }
@@ -1645,19 +1678,19 @@ html:not(.has-cable) .supplier::before { display: none; }
 }
 .office-map__svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .office-map__svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.office-map__svg .office-map__green { fill: rgb(243 241 236 / 0.035); stroke: none; }
-.office-map__svg .office-map__water { fill: rgb(243 241 236 / 0.08); stroke: none; }
-.office-map__stream { stroke: rgb(243 241 236 / 0.14); stroke-width: 1; }
-.office-map__rail { stroke: rgb(243 241 236 / 0.22); stroke-width: 1; }
-.office-map__svg .office-map__building { fill: rgb(243 241 236 / 0.05); stroke: rgb(243 241 236 / 0.12); stroke-width: 0.6; }
-.office-map__service { stroke: rgb(243 241 236 / 0.16); stroke-width: 0.8; }
+.office-map__svg .office-map__green { fill: rgb(243 241 236 / 0.055); stroke: none; }
+.office-map__svg .office-map__water { fill: rgb(243 241 236 / 0.13); stroke: none; }
+.office-map__stream { stroke: rgb(243 241 236 / 0.24); stroke-width: 1; }
+.office-map__rail { stroke: rgb(243 241 236 / 0.36); stroke-width: 1; }
+.office-map__svg .office-map__building { fill: rgb(243 241 236 / 0.09); stroke: rgb(243 241 236 / 0.12); stroke-width: 0.6; }
+.office-map__service { stroke: rgb(243 241 236 / 0.26); stroke-width: 0.8; }
 /* the office building itself: the one Bartek marked, lit when the cable arrives */
 .office-map__svg .office-map__target { fill: rgb(255 226 184 / 0.22); stroke: var(--c-light); stroke-width: 1.2; transition: fill 0.6s, stroke-opacity 0.6s; }
-.office-map__minor { stroke: rgb(243 241 236 / 0.1); stroke-width: 0.8; }
-.office-map__mid { stroke: rgb(243 241 236 / 0.2); stroke-width: 1.2; }
-.office-map__main { stroke: rgb(243 241 236 / 0.3); stroke-width: 2; }
+.office-map__minor { stroke: rgb(243 241 236 / 0.18); stroke-width: 0.8; }
+.office-map__mid { stroke: rgb(243 241 236 / 0.34); stroke-width: 1.2; }
+.office-map__main { stroke: rgb(243 241 236 / 0.48); stroke-width: 2; }
 /* the avenue is drawn like any main road (Bartek 13.12): the office is inside the complex, not on the avenue */
-.office-map__avenue { stroke: rgb(243 241 236 / 0.3); stroke-width: 2; }
+.office-map__avenue { stroke: rgb(243 241 236 / 0.48); stroke-width: 2; }
 .office-map__labels text {
   font-size: calc(10px * var(--u));
   font-weight: 600;
@@ -1666,7 +1699,7 @@ html:not(.has-cable) .supplier::before { display: none; }
   text-transform: uppercase;
   text-anchor: middle;
   dominant-baseline: central;
-  fill: rgb(243 241 236 / 0.42);
+  fill: rgb(243 241 236 / 0.7);
   paint-order: stroke;
   stroke: var(--c-night);
   stroke-width: calc(4px * var(--u));
@@ -1755,7 +1788,7 @@ html:not(.has-cable) .supplier::before { display: none; }
    the switchboard's rating plate: company data in a ruled grid with four screws, then the base line with the privacy link.
    ===================================================================== */
 .footer {
-  --footer-bg: color-mix(in srgb, var(--c-night), #000 38%);   /* the cabinet base: a step darker than the night sections */
+  --footer-bg: var(--c-base);   /* the cabinet base: a step darker than the deep sections */
   padding: clamp(40px, 5vw, 64px) var(--gutter) 28px;
   background: var(--footer-bg);
   color: var(--c-text-inv);
@@ -1869,6 +1902,12 @@ html:not(.has-cable) .supplier::before { display: none; }
   color: var(--c-text-inv-2);
   transition: color 0.25s;
 }
+.legal-bar__back { white-space: nowrap; }
+/* narrow phones: the logo, the name and "Strona główna" do not fit in one row, so the name goes under the logo */
+@media (max-width: 479px) {
+  .legal-bar .topbar__logo { display: inline-grid; }
+  .legal-bar .logo__owner { margin: 3px 0 0; padding: 0; border: 0; font-size: 0.65em; letter-spacing: 0.09em; }
+}
 .legal-bar__back .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .legal-bar__back:hover, .legal-bar__back:focus-visible { color: var(--c-light); }
 .legal .section__eyebrow::after { display: none; }
@@ -1889,7 +1928,7 @@ html:not(.has-cable) .supplier::before { display: none; }
   transition: color 0.25s;
 }
 .legal__toc a::before { content: counter(toc, decimal-leading-zero); min-width: 1.6em; font-variant-numeric: tabular-nums; color: var(--fg-2); }
-.legal__toc a:hover, .legal__toc a:focus-visible { color: var(--c-accent); }
+.legal__toc a:hover, .legal__toc a:focus-visible { color: var(--c-accent-ink); }
 .legal__point { scroll-margin-top: 24px; }
 .legal__point + .legal__point { margin-top: clamp(36px, 4vw, 52px); padding-top: clamp(36px, 4vw, 52px); border-top: 1px solid var(--wire); }
 .legal__point h2 {
@@ -1904,13 +1943,13 @@ html:not(.has-cable) .supplier::before { display: none; }
   line-height: 1.2;
   text-transform: uppercase;
 }
-.legal__num { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; color: var(--c-accent); font-variant-numeric: tabular-nums; }
+.legal__num { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; color: var(--c-accent-ink); font-variant-numeric: tabular-nums; }
 .legal__point p, .legal__point li { font-size: 1rem; line-height: 1.65; color: var(--fg); }
 .legal__point p { margin: 0 0 12px; }
 .legal__point ul { margin: 0 0 12px; padding-left: 1.1em; }
 .legal__point li { margin: 0 0 8px; padding-left: 4px; }
-.legal__point li::marker { color: var(--c-accent); }
-.legal__point a { color: inherit; text-decoration-color: var(--c-accent); text-underline-offset: 3px; }
+.legal__point li::marker { color: var(--c-accent-day); }
+.legal__point a { color: inherit; text-decoration-color: var(--c-accent-day); text-underline-offset: 3px; }
 @media (max-width: 899px) {
   .legal__body { grid-template-columns: 1fr; }
   .legal__toc { position: static; }
@@ -1922,3 +1961,6 @@ html:not(.has-cable) .supplier::before { display: none; }
 /* Form fields wrapper: no box of its own; disabled (greyed) until enquiry.js runs, see 08 review */
 .enquiry__fields { display: contents; }
 .enquiry__fields:disabled .field, .enquiry__fields:disabled .enquiry__send { opacity: 0.5; }
+
+/* client preview only */
+.enquiry__fields:disabled .field, .enquiry__fields:disabled .enquiry__send { opacity: 1; }
